@@ -51,7 +51,7 @@ async function syncLive() {
   try {
     const [tx, cfg] = await Promise.all([Api.list(), Api.config()]);
     applyConfig(cfg); S.tx = tx; $('#conn').textContent = 'Planilha · sincronizada'; render(); runFixos(); checkSubAlerts();
-  } catch (e) { $('#conn').textContent = 'Offline (cache)'; toast('Não consegui falar com a planilha: ' + e.message); }
+  } catch (e) { $('#conn').textContent = 'Offline (cache)'; $('#conn').classList.add('warn'); toast('Não consegui falar com a planilha: ' + e.message); }
 }
 /* Categorias/formas/tipos passam a vir da aba Configurações; mantém o grupo (Essencial…) quando reconhece o nome */
 function applyConfig(c) {
@@ -327,7 +327,7 @@ function viewPlan() {
   return `<div class="filters"><select class="sel" id="plAno">${opts(anos(), y)}</select><button class="btn sm" id="plRep">Replicar este mês no ano todo</button></div>
   <div class="mnav">${MESES.map((n, i) => `<button class="${i === m ? 'on' : ''}" data-pm="${i}">${n[0].toUpperCase() + n.slice(1, 3)}</button>`).join('')}</div>
   <div class="grid kpis" style="margin-bottom:14px;grid-template-columns:repeat(4,1fr)"><div class="card kpi"><div class="l t-green">Receita do mês</div><div class="v">${brl(receita)}</div></div><div class="card kpi"><div class="l">Planejado</div><div class="v">${brl(totP)}</div></div><div class="card kpi"><div class="l t-red">Realizado</div><div class="v">${brl(totR)}</div></div><div class="card kpi"><div class="l">Sobra planejada</div><div class="v ${sobra < 0 ? 't-red' : 't-green'}">${brl(sobra)}</div><small>${receita ? 'Receita − planejado' : 'Sem receita lançada neste mês'}</small></div></div>
-  <div class="card scroll" style="padding:0"><table class="tbl"><thead><tr><th>Categoria</th><th class="r">Planejado</th><th class="r">Realizado</th><th class="r">Progresso</th><th class="r">% Receita</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  <div class="card scroll" style="padding:0"><table class="tbl plt"><thead><tr><th>Categoria</th><th class="r">Planejado</th><th class="r">Realizado</th><th class="r">Progresso</th><th class="r">% Receita</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /* ---------- Central de notificações (sino) ---------- */

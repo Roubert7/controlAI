@@ -175,7 +175,7 @@ function setupOffline() {
   addEventListener('online', flushOutbox); addEventListener('offline', showOutbox); showOutbox(); if (navigator.onLine) flushOutbox();
 }
 function showOutbox() {
-  const n = Store.get(OUTBOX, []).length, c = $('#conn'); if (!c || !Api.live) return;
+  const n = Store.get(OUTBOX, []).length, c = $('#conn'); if (!c || !Api.live) return; c.classList.toggle('warn', !navigator.onLine || n > 0);
   if (!navigator.onLine) c.textContent = 'Offline' + (n ? ` · ${n} pendente${n > 1 ? 's' : ''}` : ''); else if (n) c.textContent = `${n} pendente${n > 1 ? 's' : ''} · enviando…`;
 }
 let flushing = false;
