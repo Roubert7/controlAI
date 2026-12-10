@@ -190,12 +190,12 @@ function importHtml() {
   return `<h2>✨ Importação Inteligente<button class="x" data-close>×</button></h2>
   <div class="seg" style="max-width:260px;margin-bottom:14px"><button class="${!fat ? 'on' : ''}" data-m="extrato">🏦 Extrato</button><button class="${fat ? 'on' : ''}" data-m="fatura">💳 Fatura</button></div>
   <div class="card" style="margin-bottom:12px"><h3>Configurações obrigatórias</h3><div class="fr">
-    ${fat ? `<div class="fld"><label>Cartão de crédito *</label><select class="sel" data-c="cartao">${opts(cartoes().map(x => x.n), c.cartao, cartoes().length ? 'Selecione o cartão…' : 'Cadastre um cartão em Configurações')}</select></div>` : ''}
+    ${fat ? `<div class="fld"><label>Cartão de crédito *</label><select class="sel" data-c="cartao">${opts(cartoes().map(x => x.n), c.cartao, cartoes().length ? 'Selecione o cartão…' : 'Nenhum cartão — cadastre em Configurações › Pagamentos')}</select></div>` : ''}
     <div class="fld"><label>${fat ? 'Conta que paga a fatura' : 'Banco'} *</label><select class="sel" data-c="banco">${opts(S.cat.formas.filter(x => x.t !== 'Cartão').map(x => x.n), c.banco, 'Selecione…')}</select></div>
     <div class="fld"><label>Formato *</label><select class="sel" data-c="fmt">${opts(fat ? ['PDF', 'CSV'] : ['OFX', 'CSV'], c.fmt, 'Selecione…')}</select></div>
     <div class="fld"><label>Usar IA? *</label><select class="sel" data-c="ia">${opts(['Sim (automático)', 'Não (extração bruta)'], c.ia, 'Selecione…')}</select></div></div>
     <small class="t-mut">💡 Os dados do seu arquivo são enviados ao Gemini só para categorizar. Se a IA estiver sobrecarregada, escolha "Não" e categorize manualmente.</small></div>
-  <label class="drop ${ready ? '' : 'off'}" id="drop">${IMP.busy ? '<span class="spin"></span> Lendo e categorizando…' : ready ? '📎 <b>Escolher arquivo</b> ou arraste aqui <small class="t-mut">(CSV real é lido; outros formatos usam dados de exemplo no protótipo)</small>' : '⚠️ Preencha as configurações para liberar o envio'}<input type="file" id="file" hidden ${ready ? '' : 'disabled'}></label>
+  <label class="drop ${ready ? '' : 'off'}" id="drop">${IMP.busy ? '<span class="spin"></span><b>Lendo e categorizando…</b>' : ready ? '<span class="di">📎</span><b>Escolher arquivo</b><small class="t-mut">Toque aqui ou arraste o arquivo da fatura/extrato</small>' : '<span class="di">🔒</span><b>Preencha as configurações acima</b><small class="t-mut">Assim o envio do arquivo é liberado</small>'}<input type="file" id="file" hidden ${ready ? '' : 'disabled'}></label>
   ${rows.length ? `<div class="filters" style="margin-top:14px"><b>${sel.length}</b> selecionados · <span class="${tot < 0 ? 't-red' : 't-green'}">${brl(tot)}</span>${pend ? ` · <span class="t-amber">${pend} para revisar</span>` : ''} · <span class="dup">${rows.filter(r => r.dup).length} possíveis duplicados (desmarcados)</span></div>
   <div class="card scroll" style="padding:0;max-height:340px;overflow:auto"><table class="tbl"><thead><tr><th></th><th>Data</th><th>Descrição</th><th>Categoria</th><th>IA</th><th class="r">Valor</th></tr></thead><tbody>
   ${rows.map((r, i) => `<tr><td><input type="checkbox" data-s="${i}" ${r.sel ? 'checked' : ''}></td><td>${fmtD(r.data)}</td><td>${esc(r.desc)}${r.dup ? '<br><span class="dup">⚠ já existe um lançamento igual</span>' : ''}</td>
@@ -215,7 +215,7 @@ function bindImport() {
   };
   root.addEventListener('click', async e => {
     if (e.target.id !== 'doImp') return; e.target.disabled = true; e.target.innerHTML = '<span class="spin"></span> Enviando…';
-    const fat = IMP.modo === 'fatura', list = IMP.rows.filter(r => r.sel).map(r => ({ tipo: r.valor > 0 && !fat ? 'Receita' : 'Despesa', transacao: iaCategorizar(r.desc).transacao, favorecido: r.desc, valor: Math.abs(r.valor), categoria: r.categoria, forma: fat ? 'Nubank' : IMP.cfg.banco, data: r.data, origem: 'Importado e Revisado' }));
+    const fat = IMP.modo === 'fatura', list = IMP.rows.filter(r => r.sel).map(r => ({ tipo: r.valor > 0 && !fat ? 'Receita' : 'Despesa', transacao: iaCategorizar(r.desc).transacao, favorecido: r.desc, valor: Math.abs(r.valor), categoria: r.categoria, forma: fat ? IMP.cfg.cartao : IMP.cfg.banco, data: r.data, origem: 'Importado e Revisado' }));
     list.forEach(x => x.id = 'IA-' + uid().slice(2)); closeModal(); toast(`${list.length} lançamentos importados ✔`);
     commit(() => S.tx.unshift(...list), () => Api.createMany(list));
   });
@@ -231,7 +231,7 @@ async function readFile(file, txt) {
     else { p.mime = file.type || 'application/pdf'; p.b64 = await new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(file); }); }
     const arr = await Api.aiParse(p);
     return arr.map(a => ({ data: a.data, desc: a.descricao, valor: a.valor, categoria: CATEGORIAS.some(c => c.n === a.categoria) ? a.categoria : '🤷 Outros', conf: a.confianca ?? .5, dup: S.tx.some(t => t.data === a.data && Math.abs(t.valor - Math.abs(a.valor)) < .01), sel: true }))
-      .map(r => ({ ...r, sel: !r.dup }));
+      .map(r => ({ ...r, sel: !r.dup && !(IMP.modo === 'fatura' && r.valor < 0) }));  // fatura: estornos/pagamentos vêm desmarcados
   } catch (e) { toast('IA indisponível — usei extração bruta. ' + e.message); return parseExtrato(txt); }
 }
 function parseExtrato(txt) {

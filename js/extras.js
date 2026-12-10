@@ -132,7 +132,7 @@ function openReceipt() {
 }
 function receiptStep() {
   if (RCP.busy) return '<div style="text-align:center;padding:30px"><span class="spin"></span> Lendo o comprovante…</div>';
-  if (!RCP.o) return `<label class="drop" id="rcDrop">📷 <b>Tirar foto ou escolher imagem</b><small class="t-mut">Nota fiscal, cupom, recibo, comprovante de Pix</small><input type="file" id="rcFile" accept="image/*" capture="environment" hidden></label>${Api.live ? '' : '<small class="t-mut" style="display:block;margin-top:8px">No modo demonstração a leitura é simulada; conectado à planilha, o Gemini lê a imagem de verdade.</small>'}`;
+  if (!RCP.o) return `<label class="drop" id="rcDrop"><span class="di">📷</span><b>Tirar foto ou escolher imagem</b><small class="t-mut">Nota fiscal, cupom, recibo ou comprovante de Pix</small><input type="file" id="rcFile" accept="image/*" capture="environment" hidden></label>${Api.live ? '' : '<small class="t-mut" style="display:block;margin-top:8px">No modo demonstração a leitura é simulada; conectado à planilha, o Gemini lê a imagem de verdade.</small>'}`;
   const o = RCP.o; return `<img src="${RCP.img}" alt="" style="max-height:160px;border-radius:10px;display:block;margin:0 auto 12px">
   <div class="fr"><div class="fld"><label>Valor (R$)</label><input class="inp" id="rv" inputmode="decimal" value="${String(o.valor).replace('.', ',')}"></div><div class="fld"><label>Data</label><input class="inp" type="date" id="rd" value="${o.data}"></div></div>
   <div class="fld"><label>Estabelecimento</label><input class="inp" id="rn" value="${esc(o.favorecido)}"></div>

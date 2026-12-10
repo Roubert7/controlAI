@@ -143,18 +143,23 @@ function cfgPag() {
     lista('Cartões de crédito', 'Usados na importação de faturas e para lembrar o vencimento.', 'cc.new', cart.map(({ f, i }) => `<div class="crow"><span class="cem">💳</span><div class="cmid"><b>${esc(f.n)}</b><small class="t-mut">${f.limite ? 'Limite ' + brl(f.limite) + ' · ' : ''}${f.fecha ? 'fecha dia ' + f.fecha : ''}${f.venc ? ' · vence dia ' + f.venc : ''}${!f.limite && !f.fecha && !f.venc ? 'Complete os dados do cartão' : ''}</small></div><span class="t-mut cuse">${usoDe('forma', f.n)}</span>${acoes('cc', i)}</div>`).join(''));
 }
 function editPag(i, cartao) {
-  const e = i != null, f = e ? S.cat.formas[i] : { n: '', t: cartao ? 'Cartão' : 'Conta', limite: 0, fecha: 0, venc: 0, conta: '', agenda: false };
-  modal(`<h2>${e ? 'Editar' : 'Novo'} ${f.t === 'Cartão' ? 'cartão' : 'forma de pagamento'}<button class="x" data-close>×</button></h2>
-  <div class="fld"><label>Nome</label><input class="inp" id="pn" value="${esc(f.n)}" placeholder="${f.t === 'Cartão' ? 'Ex.: Nubank Mastercard' : 'Ex.: Santander'}"></div>
-  ${f.t === 'Cartão' ? `<div class="fr"><div class="fld"><label>Limite (R$)</label><input class="inp" id="pl" inputmode="decimal" value="${f.limite || ''}"></div><div class="fld"><label>Conta que paga a fatura</label><select class="sel" id="pc">${opts(S.cat.formas.filter(x => x.t !== 'Cartão').map(x => x.n), f.conta, '—')}</select></div></div>
+  const e = i != null, f = e ? S.cat.formas[i] : { n: '', t: cartao ? 'Cartão' : 'Conta', limite: 0, fecha: 0, venc: 0, conta: '', agenda: false }, isC = f.t === 'Cartão';
+  modal(`<h2>${e ? 'Editar' : 'Novo'} ${isC ? 'cartão' : 'forma de pagamento'}<button class="x" data-close>×</button></h2>
+  <div class="fr"><div class="fld"><label>Nome</label><input class="inp" id="pn" value="${esc(f.n)}" placeholder="${isC ? 'Ex.: Nubank Mastercard' : 'Ex.: Santander'}"></div>
+  <div class="fld"><label>Tipo</label><select class="sel" id="pt"><option ${isC ? '' : 'selected'}>Conta</option><option value="Cartão" ${isC ? 'selected' : ''}>Cartão de crédito</option></select></div></div>
+  <div id="cf" ${isC ? '' : 'hidden'}><div class="fr"><div class="fld"><label>Limite (R$)</label><input class="inp" id="pl" inputmode="decimal" value="${f.limite || ''}"></div><div class="fld"><label>Conta que paga a fatura</label><select class="sel" id="pc">${opts(S.cat.formas.filter(x => x.t !== 'Cartão').map(x => x.n), f.conta, '—')}</select></div></div>
   <div class="fr"><div class="fld"><label>Dia do fechamento</label><input class="inp" id="pf" type="number" min="1" max="31" value="${f.fecha || ''}"></div><div class="fld"><label>Dia do vencimento</label><input class="inp" id="pv" type="number" min="1" max="31" value="${f.venc || ''}"></div></div>
-  <div class="nrow"><label class="tgl"><input type="checkbox" id="pa" ${f.agenda ? 'checked' : ''}><i></i></label><div><b>Lembrar vencimento da fatura na agenda</b></div></div>` : ''}
+  <div class="nrow"><label class="tgl"><input type="checkbox" id="pa" ${f.agenda ? 'checked' : ''}><i></i></label><div><b>Lembrar vencimento da fatura na agenda</b></div></div></div>
   <div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="ps">Salvar</button></div>`);
+  $('#pt').onchange = () => { $('#cf').hidden = $('#pt').value !== 'Cartão'; };
   $('#ps').onclick = async () => {
-    const n = $('#pn').value.trim(); if (!n) return toast('Informe o nome'); if (S.cat.formas.some((x, k) => k !== i && x.n.toLowerCase() === n.toLowerCase())) return toast('Já existe');
-    const novo = f.t === 'Cartão' ? { n, t: 'Cartão', limite: parseBR($('#pl').value), conta: $('#pc').value, fecha: +$('#pf').value || 0, venc: +$('#pv').value || 0, agenda: $('#pa').checked } : { n, t: 'Conta' };
+    const n = $('#pn').value.trim(); if (!n) return toast('Informe o nome');
+    const card = $('#pt').value === 'Cartão', dup = S.cat.formas.findIndex((x, k) => k !== i && x.n.toLowerCase() === n.toLowerCase());
+    if (dup >= 0 && !(card && !e && S.cat.formas[dup].t !== 'Cartão')) return toast('Já existe');   // novo cartão com nome de uma conta existente: converte a conta em cartão
+    const novo = card ? { n, t: 'Cartão', limite: parseBR($('#pl').value), conta: $('#pc').value, fecha: +$('#pf').value || 0, venc: +$('#pv').value || 0, agenda: $('#pa').checked } : { n, t: 'Conta' };
     closeModal(); const ren = []; if (e && n !== f.n) ren.push(await moveField('forma', f.n, n));
-    e ? S.cat.formas[i] = novo : S.cat.formas.push(novo); persistCatalog(ren);
+    if (e) S.cat.formas[i] = novo; else if (dup >= 0) S.cat.formas[dup] = novo; else S.cat.formas.push(novo);
+    persistCatalog(ren); if (dup >= 0 && !e) toast(`"${n}" agora é cartão de crédito`);
   };
 }
 
