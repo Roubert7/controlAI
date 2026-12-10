@@ -88,9 +88,11 @@ button,input,select{font:inherit;color:inherit}
 .seg button.on.Poupança{background:#2b6be0;color:#fff}
 .mact{display:flex;gap:10px;justify-content:space-between;margin-top:8px}
 .valbig{font-size:30px;font-weight:800;text-align:center}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mut);cursor:pointer}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed var(--green);background:var(--panel2);border-radius:16px;padding:26px 16px;text-align:center;color:var(--mut);cursor:pointer;margin:4px 0}
+.drop .di{font-size:34px;line-height:1}.drop b{font-size:16px;color:var(--txt)}.drop small{display:block;font-size:12.5px;max-width:34ch}
+.drop:active{transform:scale(.98)}
 .drop:hover,.drop.dis{border-color:var(--green)}
-.drop.off{opacity:.45;cursor:not-allowed}
+.drop.off{opacity:.5;cursor:not-allowed;border-color:var(--line)}
 .conf{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px}
 .conf.hi{background:#0f4d22;color:#7dffa6}.conf.md{background:#5a4200;color:#ffd27a}.conf.lo{background:#5a1313;color:#ff9a9a}
 .dup{color:var(--amber);font-size:12px}
