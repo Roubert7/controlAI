@@ -2,7 +2,8 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtD = iso => iso ? iso.split('-').reverse().join('/') : '';
-const emo = c => (String(c).match(/^\S+/) || [''])[0];
+const emo = c => { const m = String(c).match(/^([^\p{L}\p{N}\s]+)/u); return m ? m[1] : '🏷️'; };
+const catName = c => String(c).replace(/^[^\p{L}\p{N}]+/u, '');
 const sum = (a, f = x => x.valor) => a.reduce((s, x) => s + f(x), 0);
 const isDesp = t => t.tipo === 'Despesa' || t.tipo === 'Desejos' || t.tipo === 'Outros';
 const opts = (list, sel, all) => (all ? `<option value="">${all}</option>` : '') + list.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
@@ -13,7 +14,7 @@ const S = { notif: mergeNotif(Store.get('notif', {})), perfil: Store.get('perfil
 function mergeNotif(n) { const d = JSON.parse(JSON.stringify(NOTIF_DEF)); for (const k in n) d[k] = typeof n[k] === 'object' && !Array.isArray(n[k]) ? { ...d[k], ...n[k] } : n[k]; for (const k in d.alerts) d.alerts[k] = { ...NOTIF_DEF.alerts[k], ...(n.alerts && n.alerts[k]) }; return d; }
 const ROUTES = {
   geral: ['📊', 'Visão Geral', viewGeral], lanc: ['🧾', 'Lançamentos', viewLanc], plan: ['🗓️', 'Planejamento', viewPlan],
-  planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
+  planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
 };
 
 /* ---------- boot ---------- */
@@ -38,7 +39,7 @@ async function boot() {
   document.body.insertAdjacentHTML('beforeend', '<div class="scrim" id="scrim"></div>');
   $('#scrim').onclick = () => document.body.classList.remove('drawer');
   document.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) location.hash = b.dataset.r; });
-  $('#avatar').onclick = () => location.hash = 'perfil';
+  $('#avatar').onclick = e => { e.stopPropagation(); openUserMenu(); };
   $('#bell').onclick = openNotifs;
   renderAvatar();
   $('#sideImp').onclick = () => { document.body.classList.remove('drawer'); openImport(); };
@@ -58,19 +59,44 @@ function applyConfig(c) {
   if (c.perfil) { for (const k in c.perfil) if (c.perfil[k] && !S.perfil[k] && !(k === 'foto' && S.perfil.emoji)) S.perfil[k] = c.perfil[k]; renderAvatar(); }
   mergeLiveCatalog(c);
 }
+/* ---------- linhas do planejamento: criar / editar / remover ---------- */
+function planLine(cat, grupo) {
+  const e = !!cat, y = S.plAno, m = S.plMes, v0 = e ? budget(cat, y, m) : '', mn = MESES[m];
+  modal(`<h2>${e ? 'Editar linha' : 'Nova linha'} do planejamento<button class="x" data-close>×</button></h2>
+  <div class="fld"><label>Categoria</label><select class="sel" id="plc">${CATEGORIAS.map(c => `<option value="${esc(c.n)}" ${c.n === cat ? 'selected' : ''}>${esc(c.n)} — ${esc(c.g)}</option>`).join('')}</select><small class="t-mut">Só aparecem as categorias cadastradas no app (Configurações ▸ Categorias).</small></div>
+  <div class="fr"><div class="fld"><label>Valor planejado (R$)</label><input class="inp" id="plv" inputmode="decimal" placeholder="0,00" value="${v0 ? String(v0).replace('.', ',') : ''}"></div><div class="fld"><label>Grupo</label><select class="sel" id="plg">${opts(GRUPOS, grupo)}</select></div></div>
+  <label class="nrow"><span class="tgl"><input type="checkbox" id="plf"><i></i></span><div><b>Aplicar de ${mn} até dezembro</b><small class="t-mut">Desligado: só vale para ${mn} de ${y}.</small></div></label>
+  <div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="pls">Salvar</button></div>`);
+  $('#pls').onclick = async () => {
+    const nc = $('#plc').value, v = parseBR($('#plv').value), g = $('#plg').value, fw = $('#plf').checked; if (!v) return toast('Informe o valor planejado');
+    closeModal(); const ms = fw ? Array.from({ length: 12 - m }, (_, k) => m + k) : [m];
+    if (e && nc !== cat) ms.forEach(k => S.orc[`${y}-${k}|${cat}`] = 0); ms.forEach(k => S.orc[`${y}-${k}|${nc}`] = v);
+    const c = S.cat.categorias.find(x => x.n === nc); await Api.saveOrcamento(S.orc);
+    if (c && c.g !== g) { c.g = g; persistCatalog(); } else render();
+    pushNotif(true); toast(e ? 'Linha atualizada ✔' : 'Linha criada ✔');
+  };
+}
+function planDel(cat) {
+  const y = S.plAno, m = S.plMes, mn = MESES[m];
+  modal(`<h2>Remover linha<button class="x" data-close>×</button></h2><p>Remover <b>${esc(cat)}</b> do planejamento de ${mn} de ${y}? Os lançamentos continuam; se houver gasto no mês, a linha segue aparecendo sem valor planejado.</p>
+  <label class="nrow"><span class="tgl"><input type="checkbox" id="pdf"><i></i></span><div><b>Remover de ${mn} até dezembro</b></div></label>
+  <div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn danger" id="pdo">Remover</button></div>`);
+  $('#pdo').onclick = async () => { const fw = $('#pdf').checked; closeModal(); for (let k = m; k < (fw ? 12 : m + 1); k++) S.orc[`${y}-${k}|${cat}`] = 0; await Api.saveOrcamento(S.orc); render(); pushNotif(true); toast('Linha removida'); };
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; const a = b.dataset.pl; a === 'del' ? planDel(b.dataset.c) : planLine(a === 'edit' ? b.dataset.c : null, b.dataset.g); });
 function route() {
   S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'geral';
   document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === S.route));
   document.body.classList.remove('drawer'); toggleQuick(false);
-  $('#title').textContent = ROUTES[S.route][1]; render(); scrollTo(0, 0);
+  $('#title').textContent = ROUTES[S.route][1]; typeof updatePdfBtn === 'function' && updatePdfBtn(); render(); scrollTo(0, 0);
 }
-function render() { $('#view').innerHTML = ROUTES[S.route][2](); bind(); updateBell(); }
+function render() { $('#view').innerHTML = ROUTES[S.route][2](); bind(); updateBell(); typeof checkAch === 'function' && checkAch(); }
 async function reload() { S.tx = await Api.list(); render(); }
 
 /* ---------- filtros ---------- */
 function applyFilters(list, f = S.f) {
   return list.filter(t => (!f.ano || t.data.startsWith(f.ano)) && (f.mes === '' || +t.data.slice(5, 7) - 1 === +f.mes) &&
-    (!f.tipo || t.tipo === f.tipo) && (!f.cat || t.categoria === f.cat) &&
+    (!f.tipo || t.tipo === f.tipo) && (!f.cat || t.categoria === f.cat) && (!f.de || t.data >= f.de) && (!f.ate || t.data <= f.ate) &&
     (!f.q || (t.favorecido + t.categoria + t.transacao).toLowerCase().includes(f.q.toLowerCase())));
 }
 const anos = () => [...new Set(S.tx.map(t => t.data.slice(0, 4)).concat(['2026']))].sort();
@@ -82,7 +108,8 @@ function filterBar(withQ) {
     <select class="sel" data-f="mes"><option value="">Todos os meses</option>${MESES.map((m, i) => `<option value="${i}" ${String(i) === String(f.mes) ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select>
     <select class="sel" data-f="tipo">${opts(TIPOS, f.tipo, 'Todos os tipos')}</select>
     <select class="sel" data-f="cat">${opts(CATEGORIAS.map(c => c.n), f.cat, 'Todas as categorias')}</select>
-    ${(f.mes !== '' || f.tipo || f.cat || f.q) ? '<button class="btn sm ghost" id="fclr">Limpar</button>' : ''}</div>`;
+    ${withQ ? `<label class="dl">De<input class="inp" type="date" data-f="de" value="${f.de || ''}"></label><label class="dl">Até<input class="inp" type="date" data-f="ate" value="${f.ate || ''}"></label>` : ''}
+    ${(f.mes !== '' || f.tipo || f.cat || f.q || f.de || f.ate) ? '<button class="btn sm ghost" id="fclr">Limpar</button>' : ''}</div>`;
 }
 
 /* ---------- Visão Geral ---------- */
@@ -98,7 +125,7 @@ function viewGeral() {
   const top10 = [...desp].sort((a, b) => b.valor - a.valor).slice(0, 10), mx = top10[0]?.valor || 1;
   const byForma = {}; desp.forEach(t => byForma[t.forma] = (byForma[t.forma] || 0) + t.valor);
   const formas = Object.entries(byForma).sort((a, b) => b[1] - a[1]).slice(0, 5), fm = formas[0]?.[1] || 1;
-  return `${insights()}${filterBar()}
+  return `${typeof gameCard === 'function' ? gameCard() : ''}${insights()}${filterBar()}
   <div class="grid kpis" style="margin-bottom:14px">
     <div class="card kpi"><div class="l t-red">Despesa</div><div class="v">${brl(D)}</div></div>
     <div class="card kpi"><div class="l t-green">Receita</div><div class="v">${brl(R)}</div></div>
@@ -139,7 +166,7 @@ function viewLanc() {
   <div class="card tbl-wrap" style="padding:0"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Favorecido</th><th>Categoria</th><th>Forma</th><th class="r">Valor</th><th>Origem</th><th></th></tr></thead><tbody>
   ${shown.map(t => `<tr data-id="${t.id}" style="cursor:pointer"><td>${fmtD(t.data)}</td><td><span class="badge ${t.tipo}">${t.tipo}</span></td><td>${esc(t.favorecido)}</td><td>${esc(t.categoria)}</td><td>${esc(t.forma)}</td><td class="r ${t.tipo === 'Receita' ? 't-green' : ''}">${brl(t.valor)}</td><td class="t-mut">${esc(t.origem || '')}</td><td><button class="btn sm danger" data-del="${t.id}">🗑</button></td></tr>`).join('')}
   </tbody></table></div>
-  <div class="lanc-cards card">${shown.map(t => `<div class="lc" data-id="${t.id}"><div class="ico">${emo(t.categoria)}</div><div class="mid"><b>${esc(t.favorecido)}</b><small>${fmtD(t.data)} · ${esc(t.categoria.replace(/^\S+\s*/, ''))} · ${esc(t.forma)}<br><span class="tp tp-${t.tipo}">${{ Receita: '▲', Poupança: '▶' }[t.tipo] || '▼'} ${t.tipo}</span></small></div><div class="val ${t.tipo === 'Receita' ? 't-green' : ''}">${t.tipo === 'Receita' ? '+' : '−'}${brl(t.valor)}</div></div>`).join('')}</div>
+  <div class="lanc-cards card">${shown.map(t => `<div class="lc" data-id="${t.id}"><div class="ico">${emo(t.categoria)}</div><div class="mid"><b>${esc(t.favorecido)}</b><small>${fmtD(t.data)} · ${esc(catName(t.categoria))} · ${esc(t.forma)}<br><span class="tp tp-${t.tipo}">${{ Receita: '▲', Poupança: '▶' }[t.tipo] || '▼'} ${t.tipo}</span></small></div><div class="val ${t.tipo === 'Receita' ? 't-green' : ''}">${t.tipo === 'Receita' ? '+' : '−'}${brl(t.valor)}</div></div>`).join('')}</div>
   ${L.length > S.limit ? `<div style="text-align:center;margin-top:14px"><button class="btn" id="more">Mostrar mais (${L.length - S.limit})</button></div>` : ''}
   ${!L.length ? '<div class="empty">Nenhum lançamento com esses filtros.</div>' : ''}`;
 }
@@ -182,11 +209,11 @@ function delTx(id) {
 }
 
 /* ---------- Importação inteligente ---------- */
-const IMP = { modo: 'extrato', rows: [], busy: false, cfg: {} };
-function openImport() { IMP.rows = []; IMP.cfg = {}; modal(importHtml(), true); bindImport(); }
+const IMP = { modo: 'extrato', rows: [], busy: false, cfg: {}, fl: {} };
+function openImport() { IMP.rows = []; IMP.cfg = {}; IMP.fl = {}; modal(importHtml(), true); bindImport(); }
 function importHtml() {
   const c = IMP.cfg, fat = IMP.modo === 'fatura', ready = (fat ? c.cartao && c.banco : c.banco) && c.fmt && c.ia, rows = IMP.rows;
-  const sel = rows.filter(r => r.sel), tot = sum(sel, r => r.valor), pend = rows.filter(r => r.conf < .7).length;
+  const sel = rows.filter(r => r.sel), tot = sum(sel, r => r.valor), pend = rows.filter(r => r.categoria === '🤷 Outros').length;
   return `<h2>✨ Importação Inteligente<button class="x" data-close>×</button></h2>
   <div class="seg" style="max-width:260px;margin-bottom:14px"><button class="${!fat ? 'on' : ''}" data-m="extrato">🏦 Extrato</button><button class="${fat ? 'on' : ''}" data-m="fatura">💳 Fatura</button></div>
   <div class="card" style="margin-bottom:12px"><h3>Configurações obrigatórias</h3><div class="fr">
@@ -196,12 +223,24 @@ function importHtml() {
     <div class="fld"><label>Usar IA? *</label><select class="sel" data-c="ia">${opts(['Sim (automático)', 'Não (extração bruta)'], c.ia, 'Selecione…')}</select></div></div>
     <small class="t-mut">💡 Os dados do seu arquivo são enviados ao Gemini só para categorizar. Se a IA estiver sobrecarregada, escolha "Não" e categorize manualmente.</small></div>
   <label class="drop ${ready ? '' : 'off'}" id="drop">${IMP.busy ? '<span class="spin"></span><b>Lendo e categorizando…</b>' : ready ? '<span class="di">📎</span><b>Escolher arquivo</b><small class="t-mut">Toque aqui ou arraste o arquivo da fatura/extrato</small>' : '<span class="di">🔒</span><b>Preencha as configurações acima</b><small class="t-mut">Assim o envio do arquivo é liberado</small>'}<input type="file" id="file" hidden ${ready ? '' : 'disabled'}></label>
-  ${rows.length ? `<div class="filters" style="margin-top:14px"><b>${sel.length}</b> selecionados · <span class="${tot < 0 ? 't-red' : 't-green'}">${brl(tot)}</span>${pend ? ` · <span class="t-amber">${pend} para revisar</span>` : ''} · <span class="dup">${rows.filter(r => r.dup).length} possíveis duplicados (desmarcados)</span></div>
-  <div class="card scroll" style="padding:0;max-height:340px;overflow:auto"><table class="tbl"><thead><tr><th></th><th>Data</th><th>Descrição</th><th>Categoria</th><th>IA</th><th class="r">Valor</th></tr></thead><tbody>
-  ${rows.map((r, i) => `<tr><td><input type="checkbox" data-s="${i}" ${r.sel ? 'checked' : ''}></td><td>${fmtD(r.data)}</td><td>${esc(r.desc)}${r.dup ? '<br><span class="dup">⚠ já existe um lançamento igual</span>' : ''}</td>
-  <td><select class="sel" data-k="${i}" style="padding:5px 8px">${opts(CATEGORIAS.map(c => c.n), r.categoria)}</select></td>
-  <td><span class="conf ${r.conf >= .85 ? 'hi' : r.conf >= .7 ? 'md' : 'lo'}">${Math.round(r.conf * 100)}%</span></td><td class="r ${r.valor < 0 ? '' : 't-green'}">${brl(r.valor)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="mact"><span class="t-mut">Confiança baixa = revise antes de importar.</span><button class="btn primary" id="doImp" ${sel.length ? '' : 'disabled'}>Importar ${sel.length} lançamentos</button></div>` : ''}`;
+  ${rows.length ? impList(sel, tot, pend) : ''}`;
+}
+
+const IMP_OUT = '🤷 Outros';
+function impVisible() {
+  const f = IMP.fl || {};
+  return IMP.rows.map((r, i) => ({ r, i })).filter(({ r }) => (!f.q || r.desc.toLowerCase().includes(f.q.toLowerCase())) && (!f.cat || r.categoria === f.cat) && (f.st !== 'pend' || r.categoria === IMP_OUT) && (f.st !== 'sel' || r.sel) &&
+    (!f.vmin || Math.abs(r.valor) >= parseBR(f.vmin)) && (!f.vmax || Math.abs(r.valor) <= parseBR(f.vmax)) && (!f.de || r.data >= f.de) && (!f.ate || r.data <= f.ate));
+}
+function impList(sel, tot, pend) {
+  const f = IMP.fl || {}, vis = impVisible(), dups = IMP.rows.filter(r => r.dup).length, fi = (k, ph, ex = '') => `<input class="inp" data-if="${k}" id="if_${k}" placeholder="${ph}" value="${esc(f[k] || '')}" ${ex}>`;
+  return `<div class="grid kpis ikp"><div class="card kpi"><div class="l t-green">A lançar</div><div class="v">${sel.length}</div><small>${brl(tot)}</small></div><div class="card kpi"><div class="l t-amber">Pendentes</div><div class="v">${pend}</div><small>categoria "Outros"</small></div><div class="card kpi"><div class="l">No arquivo</div><div class="v">${IMP.rows.length}</div><small>${dups} duplicado${dups === 1 ? '' : 's'}</small></div></div>
+  <div class="ifl"><select class="sel" data-if="st"><option value="">Todas as linhas</option><option value="pend" ${f.st === 'pend' ? 'selected' : ''}>Só pendentes (Outros)</option><option value="sel" ${f.st === 'sel' ? 'selected' : ''}>Só marcadas</option></select>
+  ${fi('q', '🔍 Buscar nome…')}<select class="sel" data-if="cat">${opts(CATEGORIAS.map(c => c.n), f.cat, 'Todas as categorias')}</select></div>
+  <details class="ifl2" ${f.vmin || f.vmax || f.de || f.ate ? 'open' : ''}><summary>Filtrar por valor e data</summary><div class="ifl">${fi('vmin', 'Valor mínimo', 'inputmode="decimal"')}${fi('vmax', 'Valor máximo', 'inputmode="decimal"')}<label class="dl">De<input class="inp" type="date" data-if="de" value="${f.de || ''}"></label><label class="dl">Até<input class="inp" type="date" data-if="ate" value="${f.ate || ''}"></label></div></details>
+  <div class="ibulk"><span class="t-mut">${vis.length} linha${vis.length === 1 ? '' : 's'} na lista</span><select class="sel" id="ibCat">${opts(CATEGORIAS.map(c => c.n), '', 'Categoria…')}</select><button class="btn sm" data-ib="apply">Aplicar às visíveis</button><button class="btn sm" data-ib="all">Marcar</button><button class="btn sm" data-ib="none">Desmarcar</button></div>
+  <div class="ilist">${vis.map(({ r, i }) => `<div class="irow ${r.categoria === IMP_OUT ? 'pend' : ''}"><label class="ick"><input type="checkbox" data-s="${i}" ${r.sel ? 'checked' : ''}></label><div class="imid"><b>${esc(r.desc)}</b><small class="t-mut">${fmtD(r.data)}${r.dup ? ' · <span class="dup">⚠ já existe</span>' : ''}</small><select class="sel" data-k="${i}">${opts(CATEGORIAS.map(c => c.n), r.categoria)}</select></div><div class="iv ${r.valor < 0 ? '' : 't-green'}">${brl(r.valor)}<span class="conf ${r.conf >= .85 ? 'hi' : r.conf >= .7 ? 'md' : 'lo'}">${Math.round(r.conf * 100)}%</span></div></div>`).join('') || '<div class="empty">Nenhuma linha com esses filtros.</div>'}</div>
+  <div class="mact"><span class="t-mut">Pendentes = categoria "Outros". Revise antes de importar.</span><button class="btn primary" id="doImp" ${sel.length ? '' : 'disabled'}>Importar ${sel.length} lançamentos</button></div>`;
 }
 function bindImport() {
   const root = $('.modal');
@@ -209,10 +248,15 @@ function bindImport() {
   root.onchange = async e => {
     const t = e.target;
     if (t.dataset.c) { IMP.cfg[t.dataset.c] = t.value; redrawImport(); }
+    else if (t.dataset.if && (t.tagName === 'SELECT' || t.type === 'date')) { IMP.fl[t.dataset.if] = t.value; redrawImport(); }
     else if (t.dataset.s) IMP.rows[+t.dataset.s].sel = t.checked, redrawImport();
     else if (t.dataset.k) { const r = IMP.rows[+t.dataset.k]; r.categoria = t.value; r.conf = 1; redrawImport(); }
     else if (t.id === 'file' && t.files[0]) { IMP.busy = true; redrawImport(); const txt = /csv|text/.test(t.files[0].type) || /\.csv$/i.test(t.files[0].name) ? await t.files[0].text() : null; IMP.rows = await readFile(t.files[0], txt); IMP.busy = false; redrawImport(); }
   };
+  root.oninput = e => { const t = e.target; if (!t.dataset.if || t.tagName === 'SELECT' || t.type === 'date') return; IMP.fl[t.dataset.if] = t.value; const p = t.selectionStart; redrawImport(); const n = $('#if_' + t.dataset.if); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (x) { } } };
+  root.addEventListener('click', e => { const b = e.target.closest('[data-ib]'); if (!b) return; const vis = impVisible(), k = b.dataset.ib;
+    if (k === 'apply') { const c = $('#ibCat').value; if (!c) return toast('Escolha a categoria para aplicar'); vis.forEach(({ r }) => { r.categoria = c; r.conf = 1; }); toast(`Categoria aplicada em ${vis.length} linhas`); }
+    else vis.forEach(({ r }) => r.sel = k === 'all'); redrawImport(); });
   root.addEventListener('click', async e => {
     if (e.target.id !== 'doImp') return; e.target.disabled = true; e.target.innerHTML = '<span class="spin"></span> Enviando…';
     const fat = IMP.modo === 'fatura', list = IMP.rows.filter(r => r.sel).map(r => ({ tipo: r.valor > 0 && !fat ? 'Receita' : 'Despesa', transacao: iaCategorizar(r.desc).transacao, favorecido: r.desc, valor: Math.abs(r.valor), categoria: r.categoria, forma: fat ? IMP.cfg.cartao : IMP.cfg.banco, data: r.data, origem: 'Importado e Revisado' }));
@@ -220,7 +264,7 @@ function bindImport() {
     commit(() => S.tx.unshift(...list), () => Api.createMany(list));
   });
 }
-function redrawImport() { const m = $('.modal'); const sc = m.scrollTop; m.innerHTML = importHtml(); m.scrollTop = sc; }
+function redrawImport() { const m = $('.modal'); if (!m) return; const sc = m.scrollTop; m.innerHTML = importHtml(); m.scrollTop = sc; document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
 /* Modo real + "Sim (IA)": o servidor (Apps Script) chama o Gemini. Se falhar, cai na extração bruta. */
 async function readFile(file, txt) {
   const useAI = Api.live && /^Sim/.test(IMP.cfg.ia || '');
@@ -275,10 +319,34 @@ function openPlan(id) {
   <div class="fr"><div class="fld"><label>Meta (R$)</label><input class="inp" id="pm" inputmode="decimal" value="${p.meta}"></div><div class="fld"><label>Aporte mensal (R$)</label><input class="inp" id="pa" inputmode="decimal" value="${p.aporte}"></div></div>
   <div class="fr"><div class="fld"><label>Já guardado antes do app (R$)</label><input class="inp" id="pi" inputmode="decimal" value="${p.inicial}"></div><div class="fld"><label>Prazo</label><input class="inp" type="date" id="pp" value="${p.prazo}"></div></div>
   <div class="fld"><label>Categoria vinculada</label><select class="sel" id="pc">${opts(CATEGORIAS.filter(c => c.g === 'Metas').map(c => c.n), p.categoria, 'Selecione…')}</select></div>
-  <div class="fld"><label>Imagem (URL)</label><input class="inp" id="pimg" value="${esc(p.img)}"></div>
+  <div class="fld"><label>Imagem da meta</label><div class="pimg" id="pprev" style="background-image:url('${esc(p.img)}')"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="cursor:pointer">📁 Enviar imagem<input type="file" accept="image/*" id="pfile" hidden></label><button type="button" class="btn" id="plib">🔎 Biblioteca grátis</button></div>
+    <input type="hidden" id="pimg" value="${esc(p.img)}">
+    <div id="plibBox" hidden><div style="display:flex;gap:6px;margin:10px 0"><input class="inp" id="plq" placeholder="Buscar: praia, carro, casa, viagem…" style="flex:1"><button type="button" class="btn primary" id="plgo">Buscar</button></div>
+      <div class="chips">${['viagem', 'praia', 'carro', 'moto', 'casa', 'celular', 'estudo', 'natureza', 'cidade', 'dinheiro'].map(k => `<button type="button" data-lq="${k}">${k}</button>`).join('')}</div><div id="plres" class="plgrid"></div>
+      <small class="t-mut">Fotos livres do Wikimedia Commons (gratuito, sem cadastro). Unsplash e Pixabay exigem chave de API — dá para ligar depois.</small></div></div>
   <div class="mact"><div>${id ? '<button class="btn danger" id="pdel">Excluir</button>' : ''}</div><div style="display:flex;gap:8px"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="psave">Salvar</button></div></div>`);
+  const setImg = u => { $('#pimg').value = u; $('#pprev').style.backgroundImage = `url('${u}')`; };
+  $('#pfile').onchange = async e => { if (e.target.files[0]) setImg(await fileToImg(e.target.files[0], 900)); };
+  $('#plib').onclick = () => { $('#plibBox').hidden = !$('#plibBox').hidden; if (!$('#plres').innerHTML) libSearch(($('#pn').value || 'viagem')); };
+  $('#plgo').onclick = () => libSearch($('#plq').value);
+  $('#plq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); libSearch($('#plq').value); } };
+  document.querySelectorAll('[data-lq]').forEach(b => b.onclick = () => { $('#plq').value = b.dataset.lq; libSearch(b.dataset.lq); });
+  $('#plres').onclick = e => { const i = e.target.closest('[data-u]'); if (i) { setImg(i.dataset.u); toast('Imagem escolhida ✔'); } };
   $('#psave').onclick = async () => { Object.assign(p, { nome: $('#pn').value || 'Meta', meta: parseBR($('#pm').value), aporte: parseBR($('#pa').value), inicial: parseBR($('#pi').value), prazo: $('#pp').value || '2030-01-01', categoria: $('#pc').value, img: $('#pimg').value }); if (!id) S.planos.push(p); await Api.savePlanos(S.planos); closeModal(); render(); toast('Meta salva ✔'); };
   if (id) $('#pdel').onclick = async () => { S.planos = S.planos.filter(x => x.id !== id); await Api.savePlanos(S.planos); closeModal(); render(); };
+}
+
+function fileToImg(f, max) {
+  return new Promise(res => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .75)); }; im.src = URL.createObjectURL(f); });
+}
+async function libSearch(q) {
+  q = String(q || '').trim(); if (!q) return; const box = $('#plres'); box.innerHTML = '<div class="empty"><span class="spin"></span> Buscando…</div>';
+  try {
+    const u = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap');
+    const j = await (await fetch(u)).json(), pgs = Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index).map(p => p.imageinfo?.[0]).filter(i => i && /jpeg|png/.test(i.mime) && i.thumburl);
+    box.innerHTML = pgs.length ? pgs.map(i => `<button type="button" class="plimg" data-u="${esc(i.thumburl)}" style="background-image:url('${esc(i.thumburl)}')"></button>`).join('') : '<div class="empty">Nada encontrado. Tente outra palavra.</div>';
+  } catch (e) { box.innerHTML = '<div class="empty">Sem conexão com a biblioteca. Use "Enviar imagem".</div>'; }
 }
 
 /* ---------- Balanço ---------- */
@@ -317,17 +385,20 @@ function viewBalanco() {
 function viewPlan() {
   const y = S.plAno, m = S.plMes, T = S.tx.filter(t => t.data.startsWith(y) && +t.data.slice(5, 7) - 1 === m), receita = sum(T.filter(t => t.tipo === 'Receita'));
   const groups = ['Essencial', 'Estilo de Vida', 'Investimentos & Dívidas', 'Outros']; let totP = 0, totR = 0;
-  const rows = groups.map(g => {
-    const cs = CATEGORIAS.filter(c => c.g === g).map(c => ({ n: c.n, p: budget(c.n, y, m), r: sum(T.filter(t => t.categoria === c.n && t.tipo !== 'Receita')) })), gp = sum(cs, c => c.p), gr = sum(cs, c => c.r); totP += gp; totR += gr; if (!cs.length) return '';
-    return `<tr class="grp"><td>${g}</td><td class="r">${brl(gp)}</td><td class="r">${brl(gr)}</td><td class="r">${gp ? Math.round(gr / gp * 100) : 0}%</td><td class="r">${receita ? (gr / receita * 100).toFixed(1) : 0}%</td></tr>` +
-      cs.map(c => { const pc = c.p ? c.r / c.p * 100 : (c.r ? 999 : 0); return `<tr><td>${esc(c.n)}</td><td class="r"><input class="inp pl-in" data-orc="${esc(c.n)}" inputmode="decimal" value="${c.p ? String(c.p).replace('.', ',') : ''}" placeholder="0"></td><td class="r">${brl(c.r)}</td>
-      <td class="r"><div class="bar ${pc > 100 ? 'bad' : pc > 80 ? 'warn' : ''}" style="min-width:60px"><i style="width:${Math.min(100, pc)}%"></i></div><small class="${pc > 100 ? 't-red' : 't-mut'}">${pc > 900 ? 'sem plano' : Math.round(pc) + '%'}</small></td><td class="r t-mut">${receita ? (c.r / receita * 100).toFixed(1) : 0}%</td></tr>`; }).join('');
+  const rows = groups.map((g, gi) => {
+    const cs = CATEGORIAS.filter(c => c.g === g).map(c => ({ n: c.n, p: budget(c.n, y, m), r: sum(T.filter(t => t.categoria === c.n && t.tipo !== 'Receita')) })).filter(c => c.p > 0 || c.r > 0), gp = sum(cs, c => c.p), gr = sum(cs, c => c.r); totP += gp; totR += gr;
+    const dif = gr - gp, dpc = gp ? dif / gp * 100 : (gr ? 100 : 0), sg = dif > 0 ? '+' : '';
+    return `<div class="pgrp g${gi}"><div class="gh"><b>${g}</b><button class="btn sm primary" data-pl="new" data-g="${esc(g)}" title="Nova linha de planejamento em ${esc(g)}">＋ Linha</button></div>
+      <div class="gs"><div><small>Planejado</small><b>${brl(gp)}</b></div><div><small>Realizado</small><b>${brl(gr)}</b></div><div><small>Diferença</small><b class="${dif > 0 ? 't-red' : 't-green'}">${sg}${brl(dif)} (${sg}${Math.round(dpc)}%)</b></div></div></div>` +
+      (cs.length ? cs.map(c => { const pc = c.p ? c.r / c.p * 100 : (c.r ? 999 : 0);
+        return `<div class="prow"><div class="pt"><span class="pe">${esc(emo(c.n))}</span><b>${esc(catName(c.n))}</b><span class="pa"><button class="btn sm" data-pl="edit" data-c="${esc(c.n)}" data-g="${esc(g)}" title="Editar linha">✎</button><button class="btn sm danger" data-pl="del" data-c="${esc(c.n)}" title="Remover linha">🗑</button></span></div>
+        <div class="pb"><label class="pf">Planejado<input class="inp pl-in" data-orc="${esc(c.n)}" inputmode="decimal" value="${c.p ? String(c.p).replace('.', ',') : ''}" placeholder="0"></label><div class="pf">Realizado<b>${brl(c.r)}</b></div>
+        <div class="pf pg">${pc > 900 ? 'Sem plano' : Math.round(pc) + '%'}<div class="bar ${pc > 100 ? 'bad' : pc > 80 ? 'warn' : ''}"><i style="width:${Math.min(100, pc)}%"></i></div></div></div></div>`; }).join('') : '<div class="empty" style="padding:10px">Nenhuma linha neste grupo. Toque em ＋ Linha.</div>');
   }).join('');
   const sobra = receita - totP;
-  return `<div class="filters"><select class="sel" id="plAno">${opts(anos(), y)}</select><button class="btn sm" id="plRep">Replicar este mês no ano todo</button></div>
-  <div class="mnav">${MESES.map((n, i) => `<button class="${i === m ? 'on' : ''}" data-pm="${i}">${n[0].toUpperCase() + n.slice(1, 3)}</button>`).join('')}</div>
-  <div class="grid kpis" style="margin-bottom:14px;grid-template-columns:repeat(4,1fr)"><div class="card kpi"><div class="l t-green">Receita do mês</div><div class="v">${brl(receita)}</div></div><div class="card kpi"><div class="l">Planejado</div><div class="v">${brl(totP)}</div></div><div class="card kpi"><div class="l t-red">Realizado</div><div class="v">${brl(totR)}</div></div><div class="card kpi"><div class="l">Sobra planejada</div><div class="v ${sobra < 0 ? 't-red' : 't-green'}">${brl(sobra)}</div><small>${receita ? 'Receita − planejado' : 'Sem receita lançada neste mês'}</small></div></div>
-  <div class="card scroll" style="padding:0"><table class="tbl plt"><thead><tr><th>Categoria</th><th class="r">Planejado</th><th class="r">Realizado</th><th class="r">Progresso</th><th class="r">% Receita</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="filters"><select class="sel" id="plAno">${opts(anos(), y)}</select><select class="sel" id="plMes">${MESES.map((n, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${n[0].toUpperCase() + n.slice(1)}</option>`).join('')}</select><button class="btn sm" id="plRep">Replicar este mês no ano todo</button></div>
+  <div class="grid kpis" style="margin-bottom:14px"><div class="card kpi"><div class="l t-green">Receita do mês</div><div class="v">${brl(receita)}</div></div><div class="card kpi"><div class="l">Planejado</div><div class="v">${brl(totP)}</div></div><div class="card kpi"><div class="l t-red">Realizado</div><div class="v">${brl(totR)}</div></div><div class="card kpi"><div class="l">Sobra planejada</div><div class="v ${sobra < 0 ? 't-red' : 't-green'}">${brl(sobra)}</div><small>${receita ? 'Receita − planejado' : 'Sem receita neste mês'}</small></div></div>
+  <div class="card plist">${rows}</div>`;
 }
 
 /* ---------- Central de notificações (sino) ---------- */
@@ -420,7 +491,7 @@ function openAvatar() {
 function bind() {
   document.querySelectorAll('[data-f]').forEach(s => s.onchange = () => { S.f[s.dataset.f] = s.value; S.limit = 60; render(); });
   const q = $('#fq'); if (q) q.oninput = () => { S.f.q = q.value; S.limit = 60; const p = q.selectionStart; render(); const n = $('#fq'); n.focus(); n.setSelectionRange(p, p); };
-  $('#fclr') && ($('#fclr').onclick = () => { S.f = { ...S.f, mes: '', tipo: '', cat: '', q: '' }; render(); });
+  $('#fclr') && ($('#fclr').onclick = () => { S.f = { ...S.f, mes: '', tipo: '', cat: '', q: '', de: '', ate: '' }; render(); });
   $('#more') && ($('#more').onclick = () => { S.limit += 60; render(); });
   $('#btnNew') && ($('#btnNew').onclick = () => openForm());
   $('#btnImp') && ($('#btnImp').onclick = openImport);
@@ -431,6 +502,7 @@ function bind() {
   document.querySelectorAll('[data-by]').forEach(b => b.onclick = () => { S.balAno = b.dataset.by; render(); });
   document.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { S.plMes = +b.dataset.pm; render(); });
   $('#plAno') && ($('#plAno').onchange = e => { S.plAno = e.target.value; render(); });
+  $('#plMes') && ($('#plMes').onchange = e => { S.plMes = +e.target.value; render(); });
   document.querySelectorAll('[data-orc]').forEach(i => i.onchange = async () => { S.orc[`${S.plAno}-${S.plMes}|${i.dataset.orc}`] = parseBR(i.value); await Api.saveOrcamento(S.orc); render(); pushNotif(true); });
   $('#plRep') && ($('#plRep').onclick = async () => { CATEGORIAS.forEach(c => { const v = budget(c.n, S.plAno, S.plMes); for (let m = 0; m < 12; m++) S.orc[`${S.plAno}-${m}|${c.n}`] = v; }); await Api.saveOrcamento(S.orc); render(); toast('Planejamento replicado para o ano ✔'); });
   $('#csave') && ($('#csave').onclick = async () => {

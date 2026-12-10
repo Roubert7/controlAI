@@ -52,7 +52,7 @@ const splitEmoji = n => { const m = String(n).match(/^([^\p{L}\p{N}]+)\s*(.*)$/u
 /* ---------- shell com sub-menus ---------- */
 function viewPerfil() {
   const t = S.cfgTab || 'dados', V = { dados: cfgDados, aparencia: cfgAparencia, notif: cfgNotif, cats: cfgCats, trans: cfgTrans, pag: cfgPag, fixos: cfgFixos, agenda: cfgAgenda, conexao: cfgConexao };
-  return `<div class="mnav cfgtabs">${CFG_TABS.map(([k, i, l]) => `<button data-ct="${k}" class="${k === t ? 'on' : ''}">${i} ${l}</button>`).join('')}</div><div class="cfgbox">${V[t]()}</div>`;
+  return `<div class="crumb"><span>⚙️ Configurações ›</span><select class="sel" id="cfgSec">${CFG_TABS.map(([k, i, l]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${i} ${l}</option>`).join('')}</select></div><div class="cfgbox">${V[t]()}</div>`;
 }
 function cfgDados() {
   const p = perfil();
@@ -92,8 +92,8 @@ function cfgCats() {
   return `<input class="inp" id="cfgQ" placeholder="🔍 Buscar categoria…" value="${esc(S.cfgQ || '')}" style="width:100%;margin-bottom:12px">` +
     lista('Categorias', 'Aparecem nos lançamentos, gráficos e no planejamento. A descrição ajuda a IA a categorizar.', 'cat.new', rows);
 }
-function editCat(i) {
-  const e = i != null, c = e ? S.cat.categorias[i] : { n: '', d: '', g: 'Essencial' }, [em, nm] = splitEmoji(c.n);
+function editCat(i, grupo) {
+  const e = i != null, c = e ? S.cat.categorias[i] : { n: '', d: '', g: grupo || 'Essencial' }, [em, nm] = splitEmoji(c.n);
   modal(`<h2>${e ? 'Editar categoria' : 'Nova categoria'}<button class="x" data-close>×</button></h2>
   <div class="fr"><div class="fld"><label>Emoji</label><input class="inp" id="ce" maxlength="4" value="${esc(em)}" placeholder="🛒"></div><div class="fld"><label>Nome</label><input class="inp" id="cn" value="${esc(nm)}" placeholder="Ex.: Mercado"></div></div>
   <div class="fld"><label>Descrição (ajuda a IA a categorizar)</label><input class="inp" id="cd" value="${esc(c.d)}" placeholder="Ex.: Compras de supermercado e feira"></div>
@@ -251,7 +251,7 @@ function icsFrom(events) {
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-ct]'); if (t) { S.cfgTab = t.dataset.ct; render(); return; }
   const b = e.target.closest('[data-ca]'); if (!b) return; const [k, a] = b.dataset.ca.split('.'), i = b.dataset.i != null ? +b.dataset.i : null, C = S.cat;
-  if (k === 'cat') a === 'del' ? delItem('categoria', C.categorias[i].n, C.categorias.map(c => c.n), '🤷 Outros', () => C.categorias.splice(i, 1)) : editCat(a === 'edit' ? i : null);
+  if (k === 'cat') a === 'del' ? delItem('categoria', C.categorias[i].n, C.categorias.map(c => c.n), '🤷 Outros', () => C.categorias.splice(i, 1)) : editCat(a === 'edit' ? i : null, b.dataset.g);
   if (k === 'tr') a === 'del' ? delItem('transacao', C.transacoes[i], C.transacoes, 'Outros', () => C.transacoes.splice(i, 1)) : editSimples(a === 'edit' ? i : null, 'transação', C.transacoes, 'transacao', 'Nome da transação');
   if (k === 'pg' || k === 'cc') a === 'del' ? delItem('forma', C.formas[i].n, C.formas.map(f => f.n), C.formas.find(f => f.t !== 'Cartão')?.n, () => C.formas.splice(i, 1)) : editPag(a === 'edit' ? i : null, k === 'cc');
   if (k === 'fx') a === 'del' ? (C.fixos.splice(i, 1), persistCatalog(), toast('Excluído')) : editFixo(a === 'edit' ? i : null);
@@ -263,7 +263,7 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'cfgQ') { S.cfgQ = e.target.value; const p = e.target.selectionStart; render(); const n = $('#cfgQ'); n.focus(); n.setSelectionRange(p, p); } });
-document.addEventListener('change', e => { if (e.target.id === 'agLem') { S.agenda.lembrete = +e.target.value; Store.set('agenda', S.agenda); render(); } });
+document.addEventListener('change', e => { if (e.target.id === 'cfgSec') { S.cfgTab = e.target.value; render(); } if (e.target.id === 'agLem') { S.agenda.lembrete = +e.target.value; Store.set('agenda', S.agenda); render(); } });
 
 /* ---------- seletor de emojis (abre ao tocar no campo Emoji) ---------- */
 const EMO_LIB = {

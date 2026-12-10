@@ -1,11 +1,11 @@
 /* ===== Extras: assinaturas, resumo do mês, conquistas, simulador, comprovante por foto, offline, integrações ===== */
-const EX_TABS = [['subs', '📺', 'Assinaturas'], ['resumo', '🗓️', 'Resumo do mês'], ['conq', '🏆', 'Conquistas'], ['sim', '🎯', 'Simulador'], ['integ', '🔌', 'Backup e Telegram']];
+const EX_TABS = [['subs', '📺', 'Assinaturas'], ['resumo', '🗓️', 'Resumo do mês'], ['sim', '🎯', 'Simulador'], ['integ', '🔌', 'Backup e Telegram']];
 const ymOf = d => d.slice(0, 7);
 const mesNome = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1] + ' ' + y; };
 const pct1 = n => n.toFixed(1).replace('.', ',') + '%';
 
 function viewExtras() {
-  const t = S.exTab || 'subs', V = { subs: exSubs, resumo: exResumo, conq: exConq, sim: exSim, integ: exInteg };
+  const t = S.exTab || 'subs', V = { subs: exSubs, resumo: exResumo, sim: exSim, integ: exInteg };
   return `<div class="mnav cfgtabs">${EX_TABS.map(([k, i, l]) => `<button data-et="${k}" class="${k === t ? 'on' : ''}">${i} ${l}</button>`).join('')}</div><div class="cfgbox">${V[t]()}</div>`;
 }
 
@@ -79,24 +79,6 @@ function streaks() {
   let melhor = 0, run = 0, prev = null; dias.forEach(x => { const dt = new Date(x + 'T00:00'); run = prev && (dt - prev) / 864e5 === 1 ? run + 1 : 1; melhor = Math.max(melhor, run); prev = dt; });
   return { atual, melhor, dias: dias.length };
 }
-function conquistas() {
-  const st = streaks(), ms = mesesComDados().map(resumoDados).filter(m => m.rec > 0), pos = ms.filter(m => m.saldo > 0).length;
-  let seq = 0, mx = 0; [...ms].reverse().forEach(m => { seq = m.saldo > 0 ? seq + 1 : 0; mx = Math.max(mx, seq); });
-  const metas = S.planos.map(planCalc), ia = S.tx.filter(t => /Importado/.test(t.origem || '')).length;
-  return [
-    ['🌱', 'Primeiro passo', 'Fez o primeiro lançamento', S.tx.length >= 1], ['🔥', 'Semana firme', '7 dias seguidos lançando', st.melhor >= 7], ['⚡', 'Mês de ferro', '30 dias seguidos lançando', st.melhor >= 30],
-    ['📒', 'Organizado', '100 lançamentos', S.tx.length >= 100], ['📚', 'Arquivista', '500 lançamentos', S.tx.length >= 500], ['🤖', 'Aliado da IA', 'Importou lançamentos com IA', ia > 0],
-    ['💚', 'Mês no azul', 'Fechou um mês com saldo positivo', pos >= 1], ['🏅', 'Trimestre no azul', '3 meses seguidos no azul', mx >= 3], ['🐷', 'Poupador', 'Taxa de economia ≥ 20% em algum mês', ms.some(m => m.taxa >= 20)],
-    ['🎯', 'Meta na metade', 'Uma meta chegou a 50%', metas.some(m => m.pct >= 50)], ['🏆', 'Meta batida', 'Concluiu uma meta', metas.some(m => m.falta === 0 && m.guardado > 0)], ['🔁', 'No piloto automático', 'Tem lançamento fixo automático', S.cat.fixos.some(f => f.auto)],
-  ].map(([e, n, d, ok]) => ({ e, n, d, ok }));
-}
-function exConq() {
-  const st = streaks(), cs = conquistas(), ok = cs.filter(c => c.ok).length, xp = S.tx.length * 10 + ok * 100, nivel = Math.floor(Math.sqrt(xp / 50)) + 1;
-  return `<div class="kpis"><div class="card kpi"><span>🔥 Sequência atual</span><b>${st.atual} dia${st.atual === 1 ? '' : 's'}</b></div><div class="card kpi"><span>Melhor sequência</span><b>${st.melhor} dias</b></div><div class="card kpi"><span>Nível</span><b>${nivel}</b><small class="t-mut">${xp} XP</small></div></div>
-  <div class="card" style="margin-top:14px"><h3>Conquistas · ${ok}/${cs.length}</h3><div class="bar" style="margin:8px 0 14px"><i style="width:${ok / cs.length * 100}%"></i></div>
-  <div class="badges">${cs.map(c => `<div class="bdg ${c.ok ? 'on' : ''}"><span>${c.e}</span><b>${c.n}</b><small class="t-mut">${c.d}</small></div>`).join('')}</div></div>`;
-}
-
 /* ---------- 4) Simulador de metas ---------- */
 function simMeses(p, aporte, taxaMes) {
   let s = planCalc(p).guardado, n = 0; if (s >= p.meta) return 0; if (aporte <= 0 && taxaMes <= 0) return Infinity;
@@ -132,8 +114,8 @@ function openReceipt() {
 }
 function receiptStep() {
   if (RCP.busy) return '<div style="text-align:center;padding:30px"><span class="spin"></span> Lendo o comprovante…</div>';
-  if (!RCP.o) return `<label class="drop" id="rcDrop"><span class="di">📷</span><b>Tirar foto ou escolher imagem</b><small class="t-mut">Nota fiscal, cupom, recibo ou comprovante de Pix</small><input type="file" id="rcFile" accept="image/*" capture="environment" hidden></label>${Api.live ? '' : '<small class="t-mut" style="display:block;margin-top:8px">No modo demonstração a leitura é simulada; conectado à planilha, o Gemini lê a imagem de verdade.</small>'}`;
-  const o = RCP.o; return `<img src="${RCP.img}" alt="" style="max-height:160px;border-radius:10px;display:block;margin:0 auto 12px">
+  if (!RCP.o) return `<label class="drop" id="rcDrop"><span class="di">📷</span><b>Tirar foto agora</b><small class="t-mut">Abre a câmera do celular</small><input type="file" class="rcF" accept="image/*" capture="environment" hidden></label><label class="drop alt" id="rcFiles"><span class="di">📁</span><b>Anexar do aparelho</b><small class="t-mut">Galeria, arquivos ou PDF de comprovante</small><input type="file" class="rcF" accept="image/*,application/pdf" hidden></label>${Api.live ? '' : '<small class="t-mut" style="display:block;margin-top:8px">No modo demonstração a leitura é simulada; conectado à planilha, o Gemini lê a imagem de verdade.</small>'}`;
+  const o = RCP.o; return `${RCP.img ? `<img src="${RCP.img}" alt="" style="max-height:160px;border-radius:10px;display:block;margin:0 auto 12px">` : '<div style="text-align:center;font-size:40px">📄</div>'}
   <div class="fr"><div class="fld"><label>Valor (R$)</label><input class="inp" id="rv" inputmode="decimal" value="${String(o.valor).replace('.', ',')}"></div><div class="fld"><label>Data</label><input class="inp" type="date" id="rd" value="${o.data}"></div></div>
   <div class="fld"><label>Estabelecimento</label><input class="inp" id="rn" value="${esc(o.favorecido)}"></div>
   <div class="fr"><div class="fld"><label>Categoria</label><select class="sel" id="rc">${opts(CATEGORIAS.map(c => c.n), o.categoria)}</select></div><div class="fld"><label>Forma</label><select class="sel" id="rf">${opts(FORMAS, o.forma)}</select></div></div>
@@ -141,22 +123,23 @@ function receiptStep() {
 }
 function bindReceipt() {
   const root = $('#rcBody'), redraw = () => { root.innerHTML = receiptStep(); bindReceipt(); document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); };
-  const f = $('#rcFile'); if (f) f.onchange = async () => {
+  document.querySelectorAll('.rcF').forEach(f => f.onchange = async () => {
     const file = f.files[0]; if (!file) return; RCP.busy = true; redraw();
     try {
-      const { b64, url } = await shrinkImage(file); RCP.img = url; let r;
-      if (Api.live && Api.aiReceipt) r = await Api.aiReceipt({ b64, mime: 'image/jpeg', categorias: CATEGORIAS.map(c => c.n), formas: FORMAS });
+      const pdf = /pdf/i.test(file.type), { b64, url } = pdf ? await fileB64(file) : await shrinkImage(file); RCP.img = pdf ? '' : url; let r;
+      if (Api.live && Api.aiReceipt) r = await Api.aiReceipt({ b64, mime: pdf ? 'application/pdf' : 'image/jpeg', categorias: CATEGORIAS.map(c => c.n), formas: FORMAS });
       else { await delay(1100); const ia = iaCategorizar('supermercado'); r = { data: isoLocal(new Date()), favorecido: 'Supermercado (exemplo)', valor: 87.5, categoria: ia.categoria }; }
       RCP.o = { data: r.data || isoLocal(new Date()), favorecido: r.favorecido || '', valor: Math.abs(+r.valor || 0), categoria: CATEGORIAS.some(c => c.n === r.categoria) ? r.categoria : '🤷 Outros', forma: FORMAS.includes(r.forma) ? r.forma : FORMAS[0] };
     } catch (e) { toast('Não consegui ler: ' + e.message); }
     RCP.busy = false; redraw();
-  };
+  });
   const s = $('#rs'); if (s) s.onclick = () => {
     const v = parseBR($('#rv').value); if (!v) return toast('Informe o valor');
     const t = { id: uid(), tipo: 'Despesa', transacao: 'Outros', favorecido: $('#rn').value.trim() || '—', valor: v, categoria: $('#rc').value, forma: $('#rf').value, data: $('#rd').value, origem: 'Comprovante (foto)' };
     closeModal(); toast('Lançamento criado a partir do comprovante ✔'); commit(() => S.tx.unshift(t), () => Api.create(t));
   };
 }
+const fileB64 = file => new Promise(ok => { const r = new FileReader(); r.onload = () => ok({ b64: String(r.result).split(',')[1], url: '' }); r.readAsDataURL(file); });
 function shrinkImage(file) {
   return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(file); img.onerror = () => no(new Error('imagem inválida')); img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); const url = cv.toDataURL('image/jpeg', .8); URL.revokeObjectURL(u); ok({ url, b64: url.split(',')[1] }); }; img.src = u; });
 }
@@ -172,7 +155,7 @@ function setupOffline() {
       try { return await orig.apply(Api, a); } catch (e) { if (e instanceof TypeError) { q.push({ m, a }); Store.set(OUTBOX, q); showOutbox(); return; } throw e; }
     }; Api['_' + m] = orig;
   });
-  addEventListener('online', flushOutbox); addEventListener('offline', showOutbox); showOutbox(); if (navigator.onLine) flushOutbox();
+  addEventListener('online', () => { toast('Conexão de volta — enviando pendências'); flushOutbox(); }); addEventListener('offline', () => { toast('Sem internet — seus lançamentos ficam guardados e sobem depois'); showOutbox(); }); showOutbox(); if (navigator.onLine) flushOutbox();
 }
 function showOutbox() {
   const n = Store.get(OUTBOX, []).length, c = $('#conn'); if (!c || !Api.live) return; c.classList.toggle('warn', !navigator.onLine || n > 0);
@@ -189,9 +172,10 @@ async function flushOutbox() {
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-et]'); if (t) { S.exTab = t.dataset.et; render(); return; }
   const b = e.target.closest('[data-ex]'); if (!b) return; const a = b.dataset.ex;
+  if (a === 'png' || a === 'share') typeof gFlag === 'function' && gFlag('resumo');
   if (a === 'png') { const bl = await cvBlob(), l = document.createElement('a'); l.href = URL.createObjectURL(bl); l.download = `resumo-${S.exMes}.png`; l.click(); }
   if (a === 'share') { const bl = await cvBlob(), f = new File([bl], `resumo-${S.exMes}.png`, { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f], title: 'Meu resumo do mês' }).catch(() => { }); else { const l = document.createElement('a'); l.href = URL.createObjectURL(bl); l.download = f.name; l.click(); toast('Imagem baixada — compartilhe pelo seu app'); } }
-  if (a === 'bkNow') { toast('Fazendo backup…'); try { const r = await Api.backupNow(); toast('✔ Backup criado: ' + r.nome); } catch (er) { toast('Falhou: ' + er.message); } }
+  if (a === 'bkNow') { toast('Fazendo backup…'); try { const r = await Api.backupNow(); gFlag('bk'); toast('✔ Backup criado: ' + r.nome); } catch (er) { toast('Falhou: ' + er.message); } }
   if (a === 'bkSched') { try { await Api.backupSave({ ligar: true }); toast('✔ Backup agendado para todo dia 1º'); } catch (er) { toast('Falhou: ' + er.message); } }
 });
 document.addEventListener('change', e => {
