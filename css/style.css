@@ -338,3 +338,19 @@ code{background:var(--panel2);padding:1px 6px;border-radius:6px;font-size:.9em}
 .pgrp.g1{border-left-color:#a46bff}.pgrp.g2{border-left-color:#4d8dff}.pgrp.g3{border-left-color:#ffb23d}
 .t-amber{color:var(--amber,#d97706)}.gmid>small{display:block}
 @media(max-width:820px){.pgrp .gs{grid-template-columns:1fr 1fr}.pgrp .gs div:last-child{grid-column:span 2}}
+
+#syncBadge{background:color-mix(in srgb,var(--amber,#f59e0b) 25%,var(--panel2));border-color:var(--amber,#f59e0b)}#syncBadge.bad{background:color-mix(in srgb,var(--red) 25%,var(--panel2));border-color:var(--red)}#syncBadge[hidden]{display:none}
+
+/* v33: seletor com busca */
+select.sel,.fld select{cursor:pointer}
+.spk{position:fixed;inset:0;background:#000a;z-index:300;display:flex;align-items:flex-end;justify-content:center;animation:pop .12s ease-out}
+.spk-box{background:var(--panel);width:min(560px,100%);max-height:86vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px #0008;overflow:hidden}
+.spk-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}.spk-hd b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spk-x{background:none;border:0;color:var(--mut);font-size:26px;line-height:1;cursor:pointer;padding:0 6px}
+.spk-s{display:flex;align-items:center;gap:8px;margin:6px 14px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:2px 10px}
+.spk-s .inp{flex:1;border:0;background:none;outline:0;padding:11px 0;min-width:0;font-size:16px}.spk-c{background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer}
+.spk-l{overflow:auto;padding:0 8px 14px;-webkit-overflow-scrolling:touch}
+.spk-i{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:14px 10px;font-size:16px;cursor:pointer;border-radius:0}
+.spk-i:hover,.spk-i:active{background:var(--panel2)}.spk-i.on{color:var(--green);font-weight:700}.spk-i i{font-style:normal}
+.spk-g{padding:10px 10px 4px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+@media(min-width:700px){.spk{align-items:center}.spk-box{border-radius:20px;max-height:70vh}}

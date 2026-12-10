@@ -145,27 +145,53 @@ function shrinkImage(file) {
 }
 
 /* ---------- 7) Offline: fila de gravações que sincroniza ao voltar a internet ---------- */
-const OUTBOX = 'outbox';
+const OUTBOX = 'outbox', OUTFAIL = 'outbox_fail', SYNC = { err: '' };
 function setupOffline() {
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
   if (Api.live) ['create', 'createMany', 'update', 'remove', 'restore'].forEach(m => {
     const orig = Api[m]; if (!orig) return;
     Api[m] = async (...a) => {
-      const q = Store.get(OUTBOX, []); if (!navigator.onLine || q.length) { q.push({ m, a }); Store.set(OUTBOX, q); showOutbox(); return; }
-      try { return await orig.apply(Api, a); } catch (e) { if (e instanceof TypeError) { q.push({ m, a }); Store.set(OUTBOX, q); showOutbox(); return; } throw e; }
+      const q = Store.get(OUTBOX, []);
+      if (!navigator.onLine) { q.push({ m, a }); Store.set(OUTBOX, q); showOutbox(); return; }
+      if (q.length) { q.push({ m, a }); Store.set(OUTBOX, q); showOutbox(); await flushOutbox(); return; }   // há fila: respeita a ordem e tenta enviar já
+      try { return await orig.apply(Api, a); } catch (e) { if (e instanceof TypeError) { SYNC.err = 'Sem resposta da planilha (' + e.message + ')'; q.push({ m, a }); Store.set(OUTBOX, q); showOutbox(); return; } throw e; }
     }; Api['_' + m] = orig;
   });
   addEventListener('online', () => { toast('Conexão de volta — enviando pendências'); flushOutbox(); }); addEventListener('offline', () => { toast('Sem internet — seus lançamentos ficam guardados e sobem depois'); showOutbox(); }); showOutbox(); if (navigator.onLine) flushOutbox();
+  const b = $('#syncBadge'); if (b) b.onclick = openSync;
 }
 function showOutbox() {
-  const n = Store.get(OUTBOX, []).length, c = $('#conn'); if (!c || !Api.live) return; c.classList.toggle('warn', !navigator.onLine || n > 0);
+  const n = Store.get(OUTBOX, []).length, f = Store.get(OUTFAIL, []).length, c = $('#conn'), b = $('#syncBadge'); if (!Api.live) return;
+  if (b) { b.hidden = !(n || f); b.textContent = f ? '⚠' : '⏳'; b.title = f ? `${f} envio(s) recusado(s)` : `${n} lançamento(s) aguardando envio`; b.classList.toggle('bad', !!f); }
+  if (!c) return; c.classList.toggle('warn', !navigator.onLine || n > 0);
   if (!navigator.onLine) c.textContent = 'Offline' + (n ? ` · ${n} pendente${n > 1 ? 's' : ''}` : ''); else if (n) c.textContent = `${n} pendente${n > 1 ? 's' : ''} · enviando…`;
 }
 let flushing = false;
 async function flushOutbox() {
   if (flushing) return; flushing = true;
-  try { let q = Store.get(OUTBOX, []); while (q.length && navigator.onLine) { const it = q[0]; try { await Api['_' + it.m](...it.a); } catch (e) { if (e instanceof TypeError) break; toast('⚠ Um envio pendente foi recusado: ' + e.message); } q.shift(); Store.set(OUTBOX, q); }
-    if (!q.length && Api.live) { $('#conn').textContent = 'Planilha · sincronizada'; } else showOutbox(); } finally { flushing = false; }
+  try {
+    let q = Store.get(OUTBOX, []);
+    while (q.length && navigator.onLine) {
+      const it = q[0];
+      try { await Api['_' + it.m](...it.a); SYNC.err = ''; q.shift(); }
+      catch (e) {
+        if (e instanceof TypeError) { SYNC.err = 'Sem resposta da planilha (' + e.message + ')'; break; }
+        SYNC.err = e.message; const fl = Store.get(OUTFAIL, []); fl.push({ ...it, err: e.message }); Store.set(OUTFAIL, fl); q.shift(); toast('⚠ A planilha recusou um envio: ' + e.message);
+      }
+      Store.set(OUTBOX, q);
+    }
+    if (!q.length && Api.live && !Store.get(OUTFAIL, []).length) { $('#conn').textContent = 'Planilha · sincronizada'; }
+  } finally { flushing = false; showOutbox(); }
+}
+function openSync() {
+  const q = Store.get(OUTBOX, []), f = Store.get(OUTFAIL, []), cnt = it => it.m === 'createMany' ? (it.a[0] || []).length : 1;
+  modal(`<h2>☁️ Sincronização com a planilha<button class="x" data-close>×</button></h2>
+  <p><b>${sum(q, cnt)}</b> lançamento(s) aguardando envio${q.length ? '' : ' — nada pendente'}.</p>${SYNC.err ? `<p class="t-red">Último erro: ${esc(SYNC.err)}</p>` : ''}
+  ${f.length ? `<p class="t-red"><b>${sum(f, cnt)}</b> lançamento(s) foram recusados pela planilha: ${esc(f[f.length - 1].err)}</p>` : ''}
+  <small class="t-mut">Se o erro for "Failed to fetch", confira em Configurações ▸ Conexão se a URL e o token estão certos e se a implantação do Apps Script está como "Qualquer pessoa".</small>
+  <div class="mact"><button class="btn" id="syDrop">🗑 Descartar</button><button class="btn primary" id="syGo">🔄 Tentar enviar agora</button></div>`);
+  $('#syGo').onclick = async () => { const o = Store.get(OUTFAIL, []); if (o.length) { Store.set(OUTBOX, o.map(({ m, a }) => ({ m, a })).concat(Store.get(OUTBOX, []))); Store.set(OUTFAIL, []); } toast('Enviando…'); await flushOutbox(); const rest = Store.get(OUTBOX, []).length; closeModal(); if (!rest) { toast('✔ Tudo enviado'); syncLive(); } else toast('Ainda não consegui: ' + SYNC.err); };
+  $('#syDrop').onclick = () => { Store.set(OUTBOX, []); Store.set(OUTFAIL, []); closeModal(); showOutbox(); syncLive(); toast('Pendências descartadas'); };
 }
 
 /* ---------- ações ---------- */

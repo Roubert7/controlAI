@@ -260,8 +260,9 @@ function bindImport() {
   root.addEventListener('click', async e => {
     if (e.target.id !== 'doImp') return; e.target.disabled = true; e.target.innerHTML = '<span class="spin"></span> Enviando…';
     const fat = IMP.modo === 'fatura', list = IMP.rows.filter(r => r.sel).map(r => ({ tipo: r.valor > 0 && !fat ? 'Receita' : 'Despesa', transacao: iaCategorizar(r.desc).transacao, favorecido: r.desc, valor: Math.abs(r.valor), categoria: r.categoria, forma: fat ? IMP.cfg.cartao : IMP.cfg.banco, data: r.data, origem: 'Importado e Revisado' }));
-    list.forEach(x => x.id = 'IA-' + uid().slice(2)); closeModal(); toast(`${list.length} lançamentos importados ✔`);
-    commit(() => S.tx.unshift(...list), () => Api.createMany(list));
+    list.forEach(x => x.id = 'IA-' + uid().slice(2)); closeModal(); toast(Api.live ? `Enviando ${list.length} lançamentos para a planilha…` : `${list.length} lançamentos importados ✔`);
+    await commit(() => S.tx.unshift(...list), () => Api.createMany(list));
+    if (Api.live) { if (Store.get('outbox', []).length) return toast(`⏳ ${list.length} lançamentos ficaram na fila — toque no ⏳ no topo para ver o motivo`); try { const ids = new Set((await Api.list()).map(x => x.id)), ok = list.filter(x => ids.has(x.id)).length; toast(ok === list.length ? `✔ ${ok} lançamentos gravados na planilha` : `⚠ Só ${ok} de ${list.length} apareceram na planilha — confira o Apps Script`); } catch (er) { toast('Não consegui confirmar na planilha: ' + er.message); } }
   });
 }
 function redrawImport() { const m = $('.modal'); if (!m) return; const sc = m.scrollTop; m.innerHTML = importHtml(); m.scrollTop = sc; document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal); }
