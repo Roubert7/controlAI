@@ -2,7 +2,8 @@
    Estrutura: users/{uid}/tx/{id} (lançamentos) · users/{uid}/kv/{chave} (perfil, planos, orçamento, jogo…) · tickets/{id} (suporte) */
 const FB_ON = typeof FB_CONFIG !== 'undefined' && !!FB_CONFIG.apiKey && typeof firebase !== 'undefined';
 const FB = { user: null };
-const KV = ['perfil', 'notif', 'game', 'catalogo', 'agenda', 'conta', 'tickets', 'theme', 'planos', 'orc', 'subSeen'];
+const ORC_SEED = Object.fromEntries(CATEGORIAS.filter(c => c.b).map(c => [c.n, c.b])), CAT_ORIG = catalogDefault;
+const KV = ['tour', 'perfil', 'notif', 'game', 'catalogo', 'agenda', 'conta', 'tickets', 'theme', 'planos', 'orc', 'subSeen'];
 
 function startApp() { if (!FB_ON) return boot(); fbStart(); }
 
@@ -15,7 +16,11 @@ function fbStart() {
     if (started) return; started = true; FB.user = u; authHide();
     try { await fbPrepare(u); } catch (e) { console.warn(e); }
     const ci = CFG_TABS.findIndex(t => t[0] === 'conexao'); if (ci >= 0) CFG_TABS.splice(ci, 1);   // planilha pessoal não aparece para usuários do app
-    Api = FirestoreAdapter; boot(); setTimeout(fbOfferMigrate, 1500); setTimeout(fbTrack, 3000);
+    // conta nova começa "crua": sem dados de exemplo do protótipo (perfil, metas, orçamento e contas fixas vazios)
+    const nm = (u.displayName || (u.email || '').split('@')[0] || 'Você').replace(/[._]/g, ' ');
+    S.perfil = Store.get('perfil', { nome: nm.charAt(0).toUpperCase() + nm.slice(1) }); S.notif = mergeNotif(Store.get('notif', {}));
+    catalogDefault = () => ({ ...CAT_ORIG(), fixos: [] });
+    Api = FirestoreAdapter; boot(); setTimeout(fbOfferMigrate, 1500); setTimeout(fbTrack, 3000); setTimeout(tourAuto, 2500);
   });
 }
 const fbUDoc = () => FB.db.collection('users').doc(FB.user.uid);
@@ -53,6 +58,7 @@ async function fbAI0(action, p) {
 }
 const FirestoreAdapter = {
   ...MockAdapter, name: 'Sua conta · nuvem', live: false,
+  async planos() { return Store.get('planos', []); }, async orcamento() { return Store.get('orc', {}); },
   async list() { const s = await fbTx().get(); return s.docs.map(d => d.data()); },
   async create(tx) { tx.id = tx.id || uid(); fbTx().doc(tx.id).set(clean(tx)).catch(e => toast('Não sincronizou: ' + e.message)); return tx; },
   async createMany(list) {
@@ -79,6 +85,9 @@ async function fbOfferMigrate() {
 async function fbMigrate() {
   const L = fbLocalTx(); if ($('#fbMig')) $('#fbMig').innerHTML = '<span class="spin"></span> Enviando…';
   for (let i = 0; i < L.length; i += 400) { const b = FB.db.batch(); L.slice(i, i + 400).forEach(x => b.set(fbTx().doc(x.id || uid()), clean({ ...x, id: x.id || uid() }))); await b.commit(); }
+  if (localStorage.getItem('c7_planos') == null) Store.set('planos', PLANOS_SEED);   // dono: leva os dados de exemplo/atuais do aparelho
+  if (localStorage.getItem('c7_orc') == null) Store.set('orc', ORC_SEED);
+  if (localStorage.getItem('c7_catalogo') == null) Store.set('catalogo', CAT_ORIG());
   for (const k of KV) { const v = localStorage.getItem('c7_' + k); if (v != null) await fbUDoc().collection('kv').doc(k).set({ v }); }
   localStorage.setItem('c7_migrated', '1'); closeModal(); toast('✔ ' + L.length + ' lançamentos enviados'); S.tx = await Api.list(); render();
 }

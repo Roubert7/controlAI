@@ -395,3 +395,22 @@ select.sel,.fld select{cursor:pointer}
 .uc-id{min-width:0}.uc-id small{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
 .uc-dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 4px}.uc-dl dt{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.uc-dl dd{margin:2px 0 0;font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .uc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* ===== v39 · tutorial guiado ===== */
+#tourRoot{position:fixed;inset:0;z-index:200;pointer-events:none}
+.tr-hole{position:fixed;box-shadow:0 0 0 100vmax rgba(4,10,6,.72),0 0 0 3px var(--green);transition:all .38s cubic-bezier(.4,0,.2,1);animation:trPulse 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes trPulse{0%,100%{box-shadow:0 0 0 100vmax rgba(4,10,6,.72),0 0 0 3px var(--green),0 0 0 3px rgba(34,224,90,.5)}50%{box-shadow:0 0 0 100vmax rgba(4,10,6,.72),0 0 0 3px var(--green),0 0 0 11px rgba(34,224,90,0)}}
+.tr-card{position:fixed;pointer-events:auto;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.5);transition:left .38s cubic-bezier(.4,0,.2,1),top .38s cubic-bezier(.4,0,.2,1)}
+.tr-card.in .tr-body{animation:trIn .35s ease both}
+@keyframes trIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tr-ico{font-size:34px;line-height:1;animation:trBob 1.6s ease-in-out infinite}
+@keyframes trBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.tr-body h3{margin:8px 0 6px;font-size:18px}.tr-body p{margin:0 0 14px;color:var(--mut);font-size:14px;line-height:1.5}.tr-body p b{color:var(--tx)}
+.tr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tr-dots{display:flex;gap:5px}.tr-dots b{width:7px;height:7px;border-radius:50%;background:var(--line);transition:all .25s}.tr-dots b.on{width:20px;border-radius:4px;background:var(--green)}
+.tr-btns{display:flex;align-items:center;gap:8px}.tr-skip{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;padding:10px 4px}
+.tr-arrow{position:absolute;width:16px;height:16px;background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.tr-arrow.up{top:-9px}.tr-arrow.down{bottom:-9px;transform:rotate(225deg)}
+.tr-arrow.up,.tr-arrow.down{animation:trPoint 1s ease-in-out infinite}
+@keyframes trPoint{0%,100%{margin-top:0}50%{margin-top:-3px}}
+@media(prefers-reduced-motion:reduce){.tr-hole,.tr-ico,.tr-arrow{animation:none}.tr-card,.tr-hole{transition:none}}

@@ -40,7 +40,7 @@ function viewMais() {
   ${sec('Ferramentas', row('r:calc', '🧮', 'Calculadoras') + row('imp', '✨', 'Importar com IA', 'Fatura, extrato ou comprovante') + row('r:extras', '✨', 'Extras', 'Resumo do mês, backup, assinaturas'))}
   ${sec('Você', row('r:conquistas', '🏆', 'Conquistas', `${s.ok} de ${s.A.length || 50} desbloqueadas`) + (arcOk ? row('arcade', '🕹️', 'Arcade') : `<div class="mrow soon"><span class="mi">🔒</span><div><b>Arcade</b><small>Desbloqueia no nível ${ARC_LVL}</small></div></div>`))}
   ${sec('Configurações', row('cfg:aparencia', '🎨', 'Aparência') + row('cfg:cats', '🏷️', 'Categorias') + row('cfg:notif', '⚙️', 'Ajustes gerais', 'Notificações, pagamentos, agenda, conexão'))}
-  ${sec('Conta', row('r:conta', '👤', 'Minha conta', 'E-mail, login, contato e senha') + row('r:suporte', '💬', 'Falar com o suporte', 'Abrir um chamado') + (typeof isAdmin === 'function' && isAdmin() ? row('r:admin', '🛡️', 'Painel Admin', 'Usuários, acessos e uso da IA') : ''))}
+  ${sec('Conta', row('r:conta', '👤', 'Minha conta', 'E-mail, login, contato e senha') + row('tour', '🎓', 'Ver tutorial', 'Conheça o app passo a passo') + row('r:suporte', '💬', 'Falar com o suporte', 'Abrir um chamado') + (typeof isAdmin === 'function' && isAdmin() ? row('r:admin', '🛡️', 'Painel Admin', 'Usuários, acessos e uso da IA') : ''))}
   <button class="btn danger mlogout" data-act="logout">Sair do app</button><div class="t-mut" style="text-align:center;font-size:12px;margin:12px 0 24px">Controlei7 · v34</div>`;
 }
 
@@ -64,6 +64,7 @@ function viewSuporte() {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'imp') openImport();
+  else if (a === 'tour') tourStart();
   else if (a === 'arcade') openArcade();
   else if (a === 'avatar') openAvatarGame();
   else if (a === 'perfil') location.hash = 'mais';
