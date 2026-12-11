@@ -557,4 +557,4 @@ function toast(msg, act, fn) {
   $('#toastRoot').appendChild(t); setTimeout(() => t.remove(), act ? 6000 : 2800);
 }
 
-boot();
+startApp();

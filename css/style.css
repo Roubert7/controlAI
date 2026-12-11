@@ -380,3 +380,11 @@ select.sel,.fld select{cursor:pointer}
 .fbody[hidden]{display:none}
 .pgrp .gh b[data-shut]{cursor:pointer}.pgrp.shut .prow,.pgrp.shut .empty{display:none}
 @media(min-width:900px){.hm-tiles{grid-template-columns:repeat(6,1fr)}}
+
+/* ===== v35 · login (Firebase) ===== */
+#authRoot{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;display:grid;place-items:center;padding:24px}
+.auth{width:100%;max-width:380px;display:flex;flex-direction:column;gap:6px}.auth h1{margin:8px 0 0;font-size:28px;letter-spacing:-.6px;text-align:center}.auth>p{text-align:center;margin:0 0 14px}
+.auth-logo{width:64px;height:64px;margin:0 auto}.auth-go{width:100%;height:50px;margin-top:6px}
+.auth-err{padding:10px 12px;border-radius:12px;background:rgba(255,77,77,.12);color:var(--red);font-size:13px}.auth-err.ok{background:rgba(34,224,90,.12);color:var(--green)}.auth-err[hidden]{display:none}
+.auth-links{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}.auth-links a{color:var(--green);padding:10px 2px}
+.rowx{display:flex;gap:8px}.rowx .inp{flex:1}

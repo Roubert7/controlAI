@@ -46,12 +46,12 @@ function viewMais() {
 
 /* ---------- Minha conta (pronta para receber o login do Firebase) ---------- */
 function viewConta() {
-  const a = Store.get('conta', {}), f = (k, l, ph, type = 'text') => `<div class="fld"><label>${l}</label><input class="inp" type="${type}" data-ct="${k}" placeholder="${ph}" value="${esc(a[k] || '')}"></div>`;
+  const a = { ...Store.get('conta', {}), ...(FB_ON && FB.user ? { email: FB.user.email } : {}) }, f = (k, l, ph, type = 'text') => `<div class="fld"><label>${l}</label><input class="inp" type="${type}" data-ct="${k}" placeholder="${ph}" value="${esc(a[k] || '')}"></div>`;
   return `<p class="t-mut" style="margin:0 0 12px">Seus dados de acesso. Com o login online, alterações de e-mail e senha passam a pedir confirmação.</p>
-  <div class="card">${f('email', 'E-mail', 'seu@email.com', 'email')}${f('login', 'Login (usuário)', 'seu.usuario')}${f('tel', 'Contato (celular)', '(11) 90000-0000', 'tel')}<button class="btn primary" data-act="ctsave">Salvar alterações</button></div>
+  <div class="card">${FB_ON && FB.user ? `<div class="fld"><label>E-mail</label><div class="rowx"><input class="inp" value="${esc(FB.user.email)}" disabled><button class="btn sm" data-act="email">Alterar</button></div></div>` : f('email', 'E-mail', 'seu@email.com', 'email')}${f('login', 'Login (usuário)', 'seu.usuario')}${f('tel', 'Contato (celular)', '(11) 90000-0000', 'tel')}<button class="btn primary" data-act="ctsave">Salvar alterações</button></div>
   <div class="card" style="margin-top:12px"><button class="mrow" data-act="senha" style="padding:0"><span class="mi">🔑</span><div><b>Alterar senha</b><small>Trocar a senha de acesso</small></div><i>›</i></button></div>
   <div class="msec" style="color:var(--red)">Zona de risco</div><button class="btn danger" data-act="excluir" style="width:100%">Excluir minha conta</button>
-  <small class="t-mut" style="display:block;margin-top:8px">Apaga seus lançamentos, planejamento e conquistas. Não dá para desfazer.</small>`;
+  ${FB_ON && FB.user ? '<div class="card" style="margin-top:12px"><button class="mrow" data-act="migrar" style="padding:0"><span class="mi">☁️</span><div><b>Enviar dados deste aparelho</b><small>Lançamentos e configurações antigas para a sua conta</small></div><i>›</i></button></div>' : ''}<small class="t-mut" style="display:block;margin-top:8px">Apaga seus lançamentos, planejamento e conquistas. Não dá para desfazer.</small>`;
 }
 function viewSuporte() {
   const L = Store.get('tickets', []);
@@ -69,9 +69,14 @@ document.addEventListener('click', e => {
   else if (a === 'perfil') location.hash = 'mais';
   else if (a.startsWith('cfg:')) goCfg(a.slice(4));
   else if (a === 'ctsave') { const o = {}; document.querySelectorAll('[data-ct]').forEach(i => o[i.dataset.ct] = i.value.trim()); Store.set('conta', o); toast('Dados salvos ✔'); }
+  else if (a === 'email') fbEmail();
+  else if (a === 'migrar') fbMigrate();
+  else if (a === 'senha' && FB_ON && FB.user) fbSenha();
+  else if (a === 'excluir' && FB_ON && FB.user) fbExcluir();
+  else if (a === 'logout' && FB_ON && FB.user) fbLogout();
   else if (a === 'senha') modal(`<h2>Alterar senha<button class="x" data-close>×</button></h2><p class="t-mut">A troca de senha fica ativa quando o login online (Firebase) for ligado. Seus dados atuais continuam salvos neste aparelho.</p><div class="mact"><button class="btn primary" data-close>Entendi</button></div>`);
   else if (a === 'excluir') modal(`<h2>Excluir conta<button class="x" data-close>×</button></h2><p>Isso apagaria seus lançamentos, planejamento e conquistas, <b>sem volta</b>. A exclusão de conta online será ativada junto com o login. Para apagar os dados deste aparelho agora, use "Zerar dados" em Configurações ▸ Conexão.</p><div class="mact"><button class="btn primary" data-close>Entendi</button></div>`);
-  else if (a === 'tksend') { const s = $('#tkS').value.trim(), d = $('#tkD').value.trim(); if (!s || !d) return toast('Preencha assunto e descrição'); const L = Store.get('tickets', []); L.unshift({ n: String(L.length + 1).padStart(4, '0'), s, desc: d, d: new Date().toISOString().slice(0, 10) }); Store.set('tickets', L); toast('Chamado registrado ✔'); render(); }
+  else if (a === 'tksend') { const s = $('#tkS').value.trim(), d = $('#tkD').value.trim(); if (!s || !d) return toast('Preencha assunto e descrição'); const L = Store.get('tickets', []); L.unshift({ n: String(L.length + 1).padStart(4, '0'), s, desc: d, d: new Date().toISOString().slice(0, 10) }); Store.set('tickets', L); if (FB_ON && FB.user) fbTicket(s, d).then(() => toast('Chamado enviado ✔')).catch(() => toast('Guardado; envio falhou')); else toast('Chamado registrado ✔'); render(); }
   else if (a === 'logout') modal(`<h2>Sair do app<button class="x" data-close>×</button></h2><p>Com o login online (próxima etapa), este botão encerra a sua sessão. Por enquanto o app funciona sem login, então não há o que encerrar.</p><div class="mact"><button class="btn primary" data-close>Entendi</button></div>`);
 });
 
