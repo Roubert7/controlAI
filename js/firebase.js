@@ -14,6 +14,7 @@ function fbStart() {
     if (!u) { if (started) return location.reload(); return authShow('login'); }
     if (started) return; started = true; FB.user = u; authHide();
     try { await fbPrepare(u); } catch (e) { console.warn(e); }
+    const ci = CFG_TABS.findIndex(t => t[0] === 'conexao'); if (ci >= 0) CFG_TABS.splice(ci, 1);   // planilha pessoal não aparece para usuários do app
     Api = FirestoreAdapter; boot(); setTimeout(fbOfferMigrate, 1500);
   });
 }
