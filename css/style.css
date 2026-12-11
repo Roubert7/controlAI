@@ -388,3 +388,10 @@ select.sel,.fld select{cursor:pointer}
 .auth-err{padding:10px 12px;border-radius:12px;background:rgba(255,77,77,.12);color:var(--red);font-size:13px}.auth-err.ok{background:rgba(34,224,90,.12);color:var(--green)}.auth-err[hidden]{display:none}
 .auth-links{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}.auth-links a{color:var(--green);padding:10px 2px}
 .rowx{display:flex;gap:8px}.rowx .inp{flex:1}
+
+/* ===== v38 · cartões de usuário (Admin) ===== */
+.ucard{border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;background:var(--bg)}
+.uc-top{display:flex;align-items:center;gap:12px}.uc-av{width:44px;height:44px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:800;color:var(--green);flex:none}
+.uc-id{min-width:0}.uc-id small{display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.uc-dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 4px}.uc-dl dt{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.uc-dl dd{margin:2px 0 0;font-size:14px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.uc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
