@@ -9,12 +9,13 @@ const isDesp = t => t.tipo === 'Despesa' || t.tipo === 'Desejos' || t.tipo === '
 const opts = (list, sel, all) => (all ? `<option value="">${all}</option>` : '') + list.map(v => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
 const parseBR = s => { s = String(s).trim().replace(/[R$\s]/g, ''); if (/,/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); return parseFloat(s) || 0; };
 
-const S = { notif: mergeNotif(Store.get('notif', {})), perfil: Store.get('perfil', { nome: 'Sérgio' }), tx: [], planos: [], orc: {}, route: 'geral', f: { ano: '2026', mes: '', tipo: '', cat: '', q: '' }, limit: 60, plMes: 9, plAno: '2026', balAno: '' };
+const S = { notif: mergeNotif(Store.get('notif', {})), perfil: Store.get('perfil', { nome: 'Sérgio' }), tx: [], planos: [], orc: {}, route: 'home', f: { ano: '2026', mes: '', tipo: '', cat: '', q: '' }, limit: 60, plMes: 9, plAno: '2026', balAno: '' };
 
 function mergeNotif(n) { const d = JSON.parse(JSON.stringify(NOTIF_DEF)); for (const k in n) d[k] = typeof n[k] === 'object' && !Array.isArray(n[k]) ? { ...d[k], ...n[k] } : n[k]; for (const k in d.alerts) d.alerts[k] = { ...NOTIF_DEF.alerts[k], ...(n.alerts && n.alerts[k]) }; return d; }
 const ROUTES = {
-  geral: ['📊', 'Visão Geral', viewGeral], lanc: ['🧾', 'Lançamentos', viewLanc], plan: ['🗓️', 'Planejamento', viewPlan],
+  home: ['🏠', 'Início', viewHome], lanc: ['🧾', 'Lançamentos', viewLanc], plan: ['🗓️', 'Planejamento', viewPlan], geral: ['📊', 'Análise', viewGeral],
   planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
+  mais: ['☰', 'Mais', viewMais], conta: ['👤', 'Minha conta', viewConta], suporte: ['💬', 'Suporte', viewSuporte],
 };
 
 /* ---------- boot ---------- */
@@ -26,14 +27,14 @@ async function boot() {
   if (!Api.live) S.tx = await Api.list();
   else { $('#conn').classList.add('syncing'); $('#conn').textContent = 'Sincronizando…'; }
   // Menu lateral (no celular vira gaveta e só mostra o que NÃO está na barra de baixo)
-  const MAIN = ['geral', 'lanc', 'plan', 'planos'];
+  const MAIN = ['home', 'lanc', 'plan'];
   $('#side').innerHTML = `<div class="brand"><div class="logo"></div>Controlei7</div>` +
-    Object.entries(ROUTES).map(([k, r]) => `<button class="nav-i ${MAIN.includes(k) ? 'm-main' : ''}" data-r="${k}"><span class="ic">${r[0]}</span>${r[1]}</button>`).join('') +
+    Object.entries(ROUTES).filter(([k]) => !HIDE_SIDE.includes(k)).map(([k, r]) => `<button class="nav-i ${MAIN.includes(k) ? 'm-main' : ''}" data-r="${k}"><span class="ic">${r[0]}</span>${r[1]}</button>`).join('') +
     `<button class="nav-i" id="sideImp"><span class="ic">✨</span>Importar com IA</button>
      <button class="nav-i soon" disabled><span class="ic">💳</span>Cartão de Crédito <small>em breve</small></button><div class="sp"></div>`;
   // Barra de baixo: 4 telas principais + botão redondo central de importação
   const nav = k => `<button data-r="${k}"><span class="ic">${ROUTES[k][0]}</span>${ROUTES[k][1]}</button>`;
-  $('#bottom').innerHTML = nav('geral') + nav('lanc') + `<button class="fab" id="fabImp" aria-label="Importar com IA">✨</button>` + nav('plan') + nav('planos');
+  $('#bottom').innerHTML = nav('home') + nav('lanc') + `<button class="fab" id="fabImp" aria-label="Importar com IA">✨</button>` + nav('plan') + nav('mais');
   $('#fabImp').onclick = toggleQuick;
   $('#burger').onclick = () => document.body.classList.toggle('drawer');
   document.body.insertAdjacentHTML('beforeend', '<div class="scrim" id="scrim"></div>');
@@ -85,8 +86,8 @@ function planDel(cat) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; const a = b.dataset.pl; a === 'del' ? planDel(b.dataset.c) : planLine(a === 'edit' ? b.dataset.c : null, b.dataset.g); });
 function route() {
-  S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'geral';
-  document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === S.route));
+  S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === S.route || (b.closest('#bottom') && b.dataset.r === 'mais' && !['home','lanc','plan'].includes(S.route))));
   document.body.classList.remove('drawer'); toggleQuick(false);
   $('#title').textContent = ROUTES[S.route][1]; typeof updatePdfBtn === 'function' && updatePdfBtn(); render(); scrollTo(0, 0);
 }
@@ -101,9 +102,11 @@ function applyFilters(list, f = S.f) {
 }
 const anos = () => [...new Set(S.tx.map(t => t.data.slice(0, 4)).concat(['2026']))].sort();
 function filterBar(withQ) {
-  const f = S.f;
-  return `<div class="filters">
-    ${withQ ? `<input class="inp search" id="fq" placeholder="🔍 Buscar favorecido, categoria…" value="${esc(f.q)}">` : ''}
+  const f = S.f, n = [f.mes !== '', f.tipo, f.cat, f.de, f.ate].filter(Boolean).length + (f.ano && f.ano !== '2026' ? 1 : 0);
+  return `<div class="filters fhead">
+    ${withQ ? `<input class="inp search" id="fq" placeholder="🔍 Buscar favorecido, categoria…" value="${esc(f.q)}">` : '<span class="t-mut" style="flex:1">Período e filtros</span>'}
+    <button class="btn fbtn ${S.fopen || n ? 'on' : ''}" data-ftog aria-label="Filtros">⛃ Filtros${n ? `<b class="fn">${n}</b>` : ''}</button></div>
+  <div class="filters fbody" ${S.fopen ? '' : 'hidden'}>
     <select class="sel" data-f="ano">${opts(anos(), f.ano, 'Todos os anos')}</select>
     <select class="sel" data-f="mes"><option value="">Todos os meses</option>${MESES.map((m, i) => `<option value="${i}" ${String(i) === String(f.mes) ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select>
     <select class="sel" data-f="tipo">${opts(TIPOS, f.tipo, 'Todos os tipos')}</select>
@@ -389,7 +392,7 @@ function viewPlan() {
   const rows = groups.map((g, gi) => {
     const cs = CATEGORIAS.filter(c => c.g === g).map(c => ({ n: c.n, p: budget(c.n, y, m), r: sum(T.filter(t => t.categoria === c.n && t.tipo !== 'Receita')) })).filter(c => c.p > 0 || c.r > 0), gp = sum(cs, c => c.p), gr = sum(cs, c => c.r); totP += gp; totR += gr;
     const dif = gr - gp, dpc = gp ? dif / gp * 100 : (gr ? 100 : 0), sg = dif > 0 ? '+' : '';
-    return `<div class="pgrp g${gi}"><div class="gh"><b>${g}</b><button class="btn sm primary" data-pl="new" data-g="${esc(g)}" title="Nova linha de planejamento em ${esc(g)}">＋ Linha</button></div>
+    return `<div class="pgrp g${gi} ${S.shut && S.shut[g] ? 'shut' : ''}"><div class="gh"><b data-shut="${esc(g)}" role="button" tabindex="0">${S.shut && S.shut[g] ? '▸' : '▾'} ${g}</b><button class="btn sm primary" data-pl="new" data-g="${esc(g)}" title="Nova linha de planejamento em ${esc(g)}">＋ Linha</button></div>
       <div class="gs"><div><small>Planejado</small><b>${brl(gp)}</b></div><div><small>Realizado</small><b>${brl(gr)}</b></div><div><small>Diferença</small><b class="${dif > 0 ? 't-red' : 't-green'}">${sg}${brl(dif)} (${sg}${Math.round(dpc)}%)</b></div></div></div>` +
       (cs.length ? cs.map(c => { const pc = c.p ? c.r / c.p * 100 : (c.r ? 999 : 0);
         return `<div class="prow"><div class="pt"><span class="pe">${esc(emo(c.n))}</span><b>${esc(catName(c.n))}</b><span class="pa"><button class="btn sm" data-pl="edit" data-c="${esc(c.n)}" data-g="${esc(g)}" title="Editar linha">✎</button><button class="btn sm danger" data-pl="del" data-c="${esc(c.n)}" title="Remover linha">🗑</button></span></div>
