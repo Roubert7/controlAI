@@ -414,3 +414,8 @@ select.sel,.fld select{cursor:pointer}
 .tr-arrow.up,.tr-arrow.down{animation:trPoint 1s ease-in-out infinite}
 @keyframes trPoint{0%,100%{margin-top:0}50%{margin-top:-3px}}
 @media(prefers-reduced-motion:reduce){.tr-hole,.tr-ico,.tr-arrow{animation:none}.tr-card,.tr-hole{transition:none}}
+
+/* ===== v40 · botão Baixar PDF dentro da tela ===== */
+.pdfbar{display:flex;justify-content:flex-end;margin:0 0 12px}.pdfbar .btn{border-radius:999px;font-weight:700}
+.pdfopt{display:grid;gap:8px}.pdfopt button{display:flex;align-items:center;gap:14px;text-align:left;background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:16px;padding:13px 14px;font:inherit;cursor:pointer}
+.pdfopt button:active{transform:scale(.98)}.pdfopt button:disabled{opacity:.6}.pdfopt span{font-size:26px}.pdfopt b{display:block;font-size:15px}.pdfopt small{display:block;color:var(--mut);font-weight:400;margin-top:2px}

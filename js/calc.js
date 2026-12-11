@@ -12,7 +12,7 @@ function viewCalc() {
 }
 function calcRun() {
   const r = document.getElementById('cres'); if (!r) return;
-  const R = { chu: runChu, inv: runInv, fin: runFin, clt: runClt, via: runVia }[CALC.tab]; if (R) { try { r.innerHTML = R() + '<div style="margin-top:12px"><button class="btn sm primary" data-cpdf>📄 Gerar PDF</button></div>'; } catch (e) { r.innerHTML = '<div class="empty">Preencha os campos.</div>'; } }
+  const R = { chu: runChu, inv: runInv, fin: runFin, clt: runClt, via: runVia }[CALC.tab]; if (R) { try { r.innerHTML = R() + '<div style="margin-top:12px"><button class="btn sm primary" data-cpdf>📄 Baixar PDF</button></div>'; } catch (e) { r.innerHTML = '<div class="empty">Preencha os campos.</div>'; } }
 }
 
 /* ---------- 1) calculadora comum ---------- */

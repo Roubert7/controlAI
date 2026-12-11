@@ -91,7 +91,7 @@ function route() {
   document.body.classList.remove('drawer'); toggleQuick(false);
   $('#title').textContent = ROUTES[S.route][1]; typeof updatePdfBtn === 'function' && updatePdfBtn(); render(); scrollTo(0, 0);
 }
-function render() { $('#view').innerHTML = ROUTES[S.route][2](); bind(); updateBell(); typeof checkAch === 'function' && checkAch(); }
+function render() { $('#view').innerHTML = ROUTES[S.route][2](); bind(); typeof injectPdfBar === 'function' && injectPdfBar(); updateBell(); typeof checkAch === 'function' && checkAch(); }
 async function reload() { S.tx = await Api.list(); render(); }
 
 /* ---------- filtros ---------- */

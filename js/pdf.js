@@ -14,11 +14,44 @@ function pdfOpen(title, body) {
   const vars = [...names].map(n => `${n}:${fix[n] || cs.getPropertyValue(n).trim() || '#22c55e'}`).join(';');
   const head = `<div class="hd"><img src="${logo}" alt=""><div><b>Controlei7 · Gestão Inteligente</b><small>Seu controle financeiro pessoal: lançamentos, planejamento, metas e calculadoras,<br>sincronizado com a sua planilha do Google.</small></div><div class="dt">Gerado em<br><b>${hoje}</b></div></div>`;
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)} — Controlei7</title><style>:root{${vars}}${PDF_CSS}</style></head><body><table class="pg"><thead><tr><td>${head}</td></tr></thead><tbody><tr><td>${body}<div class="foot">Documento gerado pelo Controlei7 em ${hoje}. Valores estimados a partir dos lançamentos registrados; não substitui extratos oficiais nem recomendação financeira.</div></td></tr></tbody></table></body></html>`;
+  const slug = String(title).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '-' + new Date().toISOString().slice(0, 10);
+  modal(`<h3 style="margin:0 0 4px">📄 PDF · ${esc(title)}</h3><p class="t-mut" style="margin:0 0 12px">O que deseja fazer com este relatório?</p>
+    <div class="pdfopt"><button data-po="share"><span>📤</span><b>Compartilhar<small>WhatsApp, e-mail e outros apps</small></b></button>
+    <button data-po="save"><span>⬇️</span><b>Baixar arquivo<small>Salva o PDF no aparelho</small></b></button>
+    <button data-po="print"><span>🖨️</span><b>Imprimir<small>Abre a impressão do aparelho</small></b></button></div>
+    <button class="btn" data-close style="width:100%;margin-top:10px">Cancelar</button>`);
+  document.querySelectorAll('[data-po]').forEach(b => b.onclick = async () => {
+    const a = b.dataset.po; if (a === 'print') { closeModal(); return pdfPrint(html); }
+    b.disabled = true; b.querySelector('small').textContent = 'Gerando PDF…';
+    try {
+      const blob = await pdfBlob(html), file = new File([blob], slug + '.pdf', { type: 'application/pdf' });
+      closeModal();
+      if (a === 'share') {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: title + ' — Controlei7' }); } catch (e) { if (e.name !== 'AbortError') pdfSave(blob, slug); } }
+        else { pdfSave(blob, slug); toast('Este aparelho não compartilha arquivos: o PDF foi baixado'); }
+      } else pdfSave(blob, slug);
+    } catch (e) { console.error(e); closeModal(); toast('Não consegui gerar o arquivo. Use "Imprimir" e escolha Salvar como PDF.'); }
+  });
+}
+function pdfSave(blob, name) { const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = name + '.pdf'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast('PDF baixado ✔'); }
+function pdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; s.onload = ok; s.onerror = () => no(new Error('sem biblioteca de PDF')); document.head.appendChild(s); });
+}
+async function pdfBlob(html) {
+  await pdfLib();
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;height:1123px;border:0'; document.body.appendChild(f);
+  try {
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+    const im = f.contentDocument.querySelector('img'); if (im && !im.complete) await new Promise(r => { im.onload = im.onerror = r; }); await new Promise(r => setTimeout(r, 150));
+    return await html2pdf().set({ margin: [10, 8, 10, 8], image: { type: 'jpeg', quality: .95 }, html2canvas: { scale: 2, useCORS: true, windowWidth: 794 }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.kpi', '.card', '.prow'] } }).from(f.contentDocument.body).outputPdf('blob');
+  } finally { f.remove(); }
+}
+function pdfPrint(html) {
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
   const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { const w = window.open('', '_blank'); if (w) { w.document.write(html); w.document.close(); setTimeout(() => w.print(), 400); } } setTimeout(() => f.remove(), 60000); };
   const im = f.contentDocument.querySelector('img'); im && !im.complete ? (im.onload = im.onerror = go) : setTimeout(go, 200);
-  toast('Na janela de impressão, escolha "Salvar como PDF"');
 }
 function pdfFiltro() {
   const f = S.f, p = []; if (f.ano) p.push(f.ano); if (f.mes !== '') p.push(MESES[f.mes][0].toUpperCase() + MESES[f.mes].slice(1)); if (f.tipo) p.push(f.tipo); if (f.cat) p.push(f.cat);
@@ -39,5 +72,10 @@ function pagePdf() {
   }
   pdfOpen(nome, `<h1>${ROUTES[r][0]} ${esc(nome)}</h1><p class="sub">${esc(sub)}</p>${body}`);
 }
-function updatePdfBtn() { const b = $('#btnPdf'); if (b) b.hidden = !['geral', 'lanc', 'plan', 'balanco'].includes(S.route); }
-document.addEventListener('click', e => { if (e.target.closest('#btnPdf')) pagePdf(); });
+const PDF_ROUTES = ['geral', 'lanc', 'plan', 'balanco'];
+function updatePdfBtn() { const b = $('#btnPdf'); if (b) b.hidden = true; }
+function injectPdfBar() {
+  const v = $('#view'); if (!v || !PDF_ROUTES.includes(S.route) || v.querySelector('.pdfbar')) return;
+  v.insertAdjacentHTML('afterbegin', '<div class="pdfbar noprint"><button class="btn sm" id="btnPdf2">📄 Baixar PDF</button></div>');
+}
+document.addEventListener('click', e => { if (e.target.closest('#btnPdf2')) pagePdf(); });
