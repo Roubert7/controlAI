@@ -15,7 +15,7 @@ function fbStart() {
     if (started) return; started = true; FB.user = u; authHide();
     try { await fbPrepare(u); } catch (e) { console.warn(e); }
     const ci = CFG_TABS.findIndex(t => t[0] === 'conexao'); if (ci >= 0) CFG_TABS.splice(ci, 1);   // planilha pessoal não aparece para usuários do app
-    Api = FirestoreAdapter; boot(); setTimeout(fbOfferMigrate, 1500);
+    Api = FirestoreAdapter; boot(); setTimeout(fbOfferMigrate, 1500); setTimeout(fbTrack, 3000);
   });
 }
 const fbUDoc = () => FB.db.collection('users').doc(FB.user.uid);
@@ -34,7 +34,18 @@ async function fbPrepare(u) {
 /* ---------- adaptador de dados ---------- */
 const clean = o => JSON.parse(JSON.stringify(o));
 const fbTx = () => fbUDoc().collection('tx');
+/* registra acesso e uso (monitoramento do admin) */
+function fbTrack() {
+  const dev = (/iPhone|iPad/.test(navigator.userAgent) ? 'iOS' : /Android/.test(navigator.userAgent) ? 'Android' : /Windows/.test(navigator.userAgent) ? 'Windows' : /Mac/.test(navigator.userAgent) ? 'Mac' : 'Outro') + ' · ' + (matchMedia('(display-mode: standalone)').matches ? 'app' : 'navegador');
+  FB.db.collection('profiles').doc(FB.user.uid).set({ email: FB.user.email || '', nome: (S.perfil && S.perfil.nome) || '', criado: new Date(FB.user.metadata.creationTime), ultimoAcesso: firebase.firestore.FieldValue.serverTimestamp(), nTx: S.tx.length, aparelho: dev }, { merge: true }).catch(() => {});
+}
+function fbLog(action, ok, ms, err) {
+  FB.db.collection('usage').add({ uid: FB.user.uid, email: FB.user.email || '', action, ok, ms, err: err ? String(err).slice(0, 160) : '', ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
+}
 async function fbAI(action, p) {
+  const t0 = Date.now(); try { const r = await fbAI0(action, p); fbLog(action, true, Date.now() - t0); return r; } catch (e) { fbLog(action, false, Date.now() - t0, e.message); throw e; }
+}
+async function fbAI0(action, p) {
   if (!FB_AI_URL) throw new Error('IA ainda não configurada (FB_AI_URL)');
   const idToken = await FB.user.getIdToken();
   const r = await fetch(FB_AI_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ idToken, action, ...p }) });

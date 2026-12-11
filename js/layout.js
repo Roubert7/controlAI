@@ -1,5 +1,5 @@
 /* ===== Novo layout (v34): Início limpo, menu Mais, Conta, Suporte, filtros recolhidos ===== */
-const HIDE_SIDE = ['mais', 'conta', 'suporte'];
+const HIDE_SIDE = ['mais', 'conta', 'suporte', 'admin'];
 
 /* ---------- Início ---------- */
 function viewHome() {
@@ -40,7 +40,7 @@ function viewMais() {
   ${sec('Ferramentas', row('r:calc', '🧮', 'Calculadoras') + row('imp', '✨', 'Importar com IA', 'Fatura, extrato ou comprovante') + row('r:extras', '✨', 'Extras', 'Resumo do mês, backup, assinaturas'))}
   ${sec('Você', row('r:conquistas', '🏆', 'Conquistas', `${s.ok} de ${s.A.length || 50} desbloqueadas`) + (arcOk ? row('arcade', '🕹️', 'Arcade') : `<div class="mrow soon"><span class="mi">🔒</span><div><b>Arcade</b><small>Desbloqueia no nível ${ARC_LVL}</small></div></div>`))}
   ${sec('Configurações', row('cfg:aparencia', '🎨', 'Aparência') + row('cfg:cats', '🏷️', 'Categorias') + row('cfg:notif', '⚙️', 'Ajustes gerais', 'Notificações, pagamentos, agenda, conexão'))}
-  ${sec('Conta', row('r:conta', '👤', 'Minha conta', 'E-mail, login, contato e senha') + row('r:suporte', '💬', 'Falar com o suporte', 'Abrir um chamado'))}
+  ${sec('Conta', row('r:conta', '👤', 'Minha conta', 'E-mail, login, contato e senha') + row('r:suporte', '💬', 'Falar com o suporte', 'Abrir um chamado') + (typeof isAdmin === 'function' && isAdmin() ? row('r:admin', '🛡️', 'Painel Admin', 'Usuários, acessos e uso da IA') : ''))}
   <button class="btn danger mlogout" data-act="logout">Sair do app</button><div class="t-mut" style="text-align:center;font-size:12px;margin:12px 0 24px">Controlei7 · v34</div>`;
 }
 
@@ -51,7 +51,7 @@ function viewConta() {
   <div class="card">${FB_ON && FB.user ? `<div class="fld"><label>E-mail</label><div class="rowx"><input class="inp" value="${esc(FB.user.email)}" disabled><button class="btn sm" data-act="email">Alterar</button></div></div>` : f('email', 'E-mail', 'seu@email.com', 'email')}${f('login', 'Login (usuário)', 'seu.usuario')}${f('tel', 'Contato (celular)', '(11) 90000-0000', 'tel')}<button class="btn primary" data-act="ctsave">Salvar alterações</button></div>
   <div class="card" style="margin-top:12px"><button class="mrow" data-act="senha" style="padding:0"><span class="mi">🔑</span><div><b>Alterar senha</b><small>Trocar a senha de acesso</small></div><i>›</i></button></div>
   <div class="msec" style="color:var(--red)">Zona de risco</div><button class="btn danger" data-act="excluir" style="width:100%">Excluir minha conta</button>
-  ${FB_ON && FB.user ? '<div class="card" style="margin-top:12px"><button class="mrow" data-act="migrar" style="padding:0"><span class="mi">☁️</span><div><b>Enviar dados deste aparelho</b><small>Lançamentos e configurações antigas para a sua conta</small></div><i>›</i></button></div>' : ''}<small class="t-mut" style="display:block;margin-top:8px">Apaga seus lançamentos, planejamento e conquistas. Não dá para desfazer.</small>`;
+  ${FB_ON && FB.user ? '<div class="card" style="margin-top:12px"><button class="mrow" data-act="migrar" style="padding:0"><span class="mi">☁️</span><div><b>Enviar dados deste aparelho</b><small>Lançamentos e configurações antigas para a sua conta</small></div><i>›</i></button></div>' : ''}${FB_ON && FB.user ? `<small class="t-mut" style="display:block;margin-top:12px">Seu ID de usuário (para o administrador): <b style="user-select:all;word-break:break-all">${FB.user.uid}</b></small>` : ''}<small class="t-mut" style="display:block;margin-top:8px">Apaga seus lançamentos, planejamento e conquistas. Não dá para desfazer.</small>`;
 }
 function viewSuporte() {
   const L = Store.get('tickets', []);

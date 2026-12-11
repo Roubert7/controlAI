@@ -15,7 +15,7 @@ function mergeNotif(n) { const d = JSON.parse(JSON.stringify(NOTIF_DEF)); for (c
 const ROUTES = {
   home: ['🏠', 'Início', viewHome], lanc: ['🧾', 'Lançamentos', viewLanc], plan: ['🗓️', 'Planejamento', viewPlan], geral: ['📊', 'Análise', viewGeral],
   planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
-  mais: ['☰', 'Mais', viewMais], conta: ['👤', 'Minha conta', viewConta], suporte: ['💬', 'Suporte', viewSuporte],
+  mais: ['☰', 'Mais', viewMais], admin: ['🛡️', 'Painel Admin', viewAdmin], conta: ['👤', 'Minha conta', viewConta], suporte: ['💬', 'Suporte', viewSuporte],
 };
 
 /* ---------- boot ---------- */
