@@ -12,7 +12,7 @@ function viewCalc() {
 }
 function calcRun() {
   const r = document.getElementById('cres'); if (!r) return;
-  const R = { chu: runChu, inv: runInv, fin: runFin, clt: runClt, via: runVia }[CALC.tab]; if (R) { try { r.innerHTML = R() + '<div style="margin-top:12px"><button class="btn sm primary" data-cpdf>📄 Baixar PDF</button></div>'; } catch (e) { r.innerHTML = '<div class="empty">Preencha os campos.</div>'; } }
+  const R = { chu: runChu, inv: runInv, fin: runFin, clt: runClt, via: runVia }[CALC.tab]; if (R) { try { r.innerHTML = R() + '<div style="margin-top:12px"><button class="btn sm primary" data-cpdf>📥 Baixar PDF</button></div>'; } catch (e) { r.innerHTML = '<div class="empty">Preencha os campos.</div>'; } }
 }
 
 /* ---------- 1) calculadora comum ---------- */
@@ -59,7 +59,7 @@ function runChu() {
   const { p, lista } = chuCalc(), tot = sum(lista, i => i.tot); if (!p) return '<div class="empty">Informe quantas pessoas vão.</div>';
   return `<div class="kpis" style="margin:14px 0"><div class="card kpi"><div class="l">Pessoas</div><div class="v">${p}</div></div><div class="card kpi"><div class="l">Custo estimado</div><div class="v">${brl(tot)}</div></div><div class="card kpi"><div class="l">Por pessoa</div><div class="v">${brl(tot / p)}</div></div></div>
   <div class="card"><h3>🛒 Lista de compras</h3>${lista.map(i => `<div class="crow"><div class="cmid"><b>${esc(i.n)}</b><small class="t-mut">${num1(i.q)} ${i.u} × ${brl(i.price)}</small></div><b>${brl(i.tot)}</b></div>`).join('')}
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm primary" data-cexp="share">📤 Compartilhar</button><button class="btn sm" data-cexp="copy">📋 Copiar</button><button class="btn sm" data-cexp="txt">📄 Baixar .txt</button><button class="btn sm" data-cexp="csv">📊 Baixar .csv</button><button class="btn sm" data-cexp="wa">💬 WhatsApp</button><button class="btn sm" data-cexp="use">➕ Lançar custo</button></div></div>`;
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm primary" data-cexp="share">📤 Compartilhar</button><button class="btn sm" data-cexp="copy">📋 Copiar</button><button class="btn sm" data-cexp="txt">📥 Baixar .txt</button><button class="btn sm" data-cexp="csv">📊 Baixar .csv</button><button class="btn sm" data-cexp="wa">💬 WhatsApp</button><button class="btn sm" data-cexp="use">➕ Lançar custo</button></div></div>`;
 }
 function chuText() {
   const { p, lista } = chuCalc(), tot = sum(lista, i => i.tot);
@@ -214,7 +214,7 @@ function calcPdf() {
   const tab = CALC_TABS.find(t => t[0] === CALC.tab), res = document.getElementById('cres'); if (!res) return;
   const dados = [...document.querySelectorAll('#calcbox .fld')].filter(f => !f.closest('details') && f.querySelector('label')).map(f => { const i = f.querySelector('input,select'); const v = i.tagName === 'SELECT' ? i.options[i.selectedIndex].text : i.value; return `<tr><td>${esc(f.querySelector('label').textContent)}</td><td><b>${esc(v)}</b></td></tr>`; }).join('');
   const body = res.cloneNode(true); body.querySelectorAll('button,.noprint,summary').forEach(x => x.remove()); body.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
-  pdfOpen(tab[2], `<h1>${tab[1]} ${esc(tab[2])}</h1>${dados ? `<h3>Dados informados</h3><table class="dd">${dados}</table>` : ''}<h3>Resultado</h3>${body.innerHTML}`);
+  pdfOpen(tab[2], `<h1>${tab[1]} ${esc(tab[2])}</h1>${dados ? `<h3>Dados informados</h3><table class="dd">${dados}</table>` : ''}<h3>Resultado</h3>${body.innerHTML}`, true);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-ft]'); if (t) { CALC.fin.tipo = t.dataset.ft; render(); return; }

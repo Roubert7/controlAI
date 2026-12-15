@@ -7,17 +7,23 @@ h1{font-size:17px;margin:0 0 4px}h2{font-size:15px;margin:12px 0 6px}h3{font-siz
 .pgrp{background:#f0fbf3;border-left:5px solid #22c55e;border-radius:8px;padding:8px 10px;margin:12px 0 6px;break-after:avoid}.pgrp .gh{display:flex;justify-content:space-between}.pgrp .gh b{font-size:15px}.pgrp .gs{display:flex;gap:18px;margin-top:4px}
 .prow{padding:6px 0;border-bottom:1px solid #eef2ee;break-inside:avoid}.pt{display:flex;gap:8px;align-items:center}.pb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}.pf{font-size:11px;color:#5b6b60}.pf b{color:#17201a;font-size:12.5px}
 svg{max-width:100%;height:auto}.resumo{background:#f0fbf3;border-left:5px solid #22c55e;border-radius:8px;padding:9px 12px;margin:0 0 12px;break-inside:avoid}.resumo p{margin:3px 0 0;line-height:1.5}.mb{height:6px;background:#e6ece8;border-radius:9px;overflow:hidden;margin-top:3px}.mb i{display:block;height:100%}.tbl tfoot td,.tbl tr.tot td{font-weight:700;background:#f3f6f4;border-top:2px solid #d7e0d9}.tbl thead th.r{text-align:right}h2{border-bottom:1px solid #d7e0d9;padding-bottom:3px}.foot{margin-top:14px;color:#7a8a7f;font-size:10.5px;border-top:1px solid #d7e0d9;padding-top:6px}`;
-function pdfOpen(title, body) {
+const PDF_APP_CSS = `html,body{background:#fff!important;color:#17201a;margin:0}body{padding:0;font-size:13px;font-family:Segoe UI,Arial,sans-serif;min-height:0}@page{size:A4;margin:12mm 10mm}table.pg{width:100%;border-collapse:collapse}thead{display:table-header-group}
+.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #22c55e;padding-bottom:8px;margin-bottom:12px}.hd img{width:48px;height:48px;border-radius:12px}.hd b{font-size:18px;display:block}.hd small{color:#5b6b60;display:block;line-height:1.35}.hd .dt{margin-left:auto;text-align:right;color:#5b6b60;font-size:11px}
+h1{font-size:18px;margin:0 0 4px}.sub{color:#5b6b60;margin:0 0 10px}.resumo{background:#f0fbf3;border-left:5px solid #22c55e;border-radius:8px;padding:9px 12px;margin:0 0 12px}
+.card{box-shadow:none!important;break-inside:avoid;margin-bottom:10px;background:#fff!important;border:1px solid #d7e0d9}.grid.kpis,.kpis{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:8px}.grid.row2,.grid.cols2,.row2,.row3,.grid.cols3{grid-template-columns:1fr!important}
+button,.noprint,summary,.acts{display:none!important}.t-mut{color:#5b6b60}.dd td{padding:4px 8px;border-bottom:1px solid #eef2ee}.dd td:last-child{text-align:right}svg{max-width:100%;height:auto}h3{margin:12px 0 6px;font-size:14px}
+.foot{margin-top:14px;color:#7a8a7f;font-size:10.5px;border-top:1px solid #d7e0d9;padding-top:6px}`;
+function pdfOpen(title, body, app) {
   const logo = new URL('assets/icon.png', location.href).href, hoje = new Date().toLocaleDateString('pt-BR');
   const names = new Set((body.match(/var\((--[\w-]+)/g) || []).map(s => s.slice(4))), cs = getComputedStyle(document.documentElement);
   const fix = { '--txt': '#17201a', '--mut': '#5b6b60', '--line': '#d7e0d9', '--panel': '#ffffff', '--panel2': '#f3f6f4', '--bg': '#ffffff' };
   const vars = [...names].map(n => `${n}:${fix[n] || cs.getPropertyValue(n).trim() || '#22c55e'}`).join(';');
   const head = `<div class="hd"><img src="${logo}" alt=""><div><b>Controlei7 · Gestão Inteligente</b><small>Seu controle financeiro pessoal: lançamentos, planejamento, metas e calculadoras,<br>com ajuda de IA, na palma da mão.</small></div><div class="dt">Gerado em<br><b>${hoje}</b></div></div>`;
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)} — Controlei7</title><style>:root{${vars}}${PDF_CSS}</style></head><body><table class="pg"><thead><tr><td>${head}</td></tr></thead><tbody><tr><td>${body}<div class="foot">Documento gerado pelo Controlei7 em ${hoje}. Valores estimados a partir dos lançamentos registrados; não substitui extratos oficiais nem recomendação financeira.</div></td></tr></tbody></table></body></html>`;
+  const html = `<!DOCTYPE html><html lang="pt-BR" ${app ? 'data-theme="light"' : ''}><head><meta charset="utf-8"><title>${esc(title)} — Controlei7</title>${app ? `<link rel="stylesheet" href="${new URL('css/style.css', location.href).href}"><style>${PDF_APP_CSS}</style>` : `<style>:root{${vars}}${PDF_CSS}</style>`}</head><body><table class="pg"><thead><tr><td>${head}</td></tr></thead><tbody><tr><td>${body}<div class="foot">Documento gerado pelo Controlei7 em ${hoje}. Valores estimados a partir dos lançamentos registrados; não substitui extratos oficiais nem recomendação financeira.</div></td></tr></tbody></table></body></html>`;
   const slug = String(title).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase() + '-' + new Date().toISOString().slice(0, 10);
-  modal(`<h3 style="margin:0 0 4px">📄 PDF · ${esc(title)}</h3><p class="t-mut" style="margin:0 0 12px">O que deseja fazer com este relatório?</p>
+  modal(`<h3 style="margin:0 0 4px">📥 PDF · ${esc(title)}</h3><p class="t-mut" style="margin:0 0 12px">O que deseja fazer com este relatório?</p>
     <div class="pdfopt"><button data-po="share"><span>📤</span><b>Compartilhar<small>WhatsApp, e-mail e outros apps</small></b></button>
-    <button data-po="save"><span>⬇️</span><b>Baixar arquivo<small>Salva o PDF no aparelho</small></b></button>
+    <button data-po="save"><span>💾</span><b>Baixar arquivo<small>Salva o PDF no aparelho</small></b></button>
     <button data-po="print"><span>🖨️</span><b>Imprimir<small>Abre a impressão do aparelho</small></b></button></div>
     <button class="btn" data-close style="width:100%;margin-top:10px">Cancelar</button>`);
   document.querySelectorAll('[data-po]').forEach(b => b.onclick = async () => {
@@ -43,7 +49,7 @@ async function pdfBlob(html) {
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;height:1123px;border:0'; document.body.appendChild(f);
   try {
     f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
-    const im = f.contentDocument.querySelector('img'); if (im && !im.complete) await new Promise(r => { im.onload = im.onerror = r; }); await new Promise(r => setTimeout(r, 150));
+    const im = f.contentDocument.querySelector('img'); if (im && !im.complete) await new Promise(r => { im.onload = im.onerror = r; }); await Promise.all([...f.contentDocument.querySelectorAll('link[rel=stylesheet]')].map(l => l.sheet ? 0 : new Promise(r => { l.onload = l.onerror = r; }))); await new Promise(r => setTimeout(r, 350));
     return await html2pdf().set({ margin: [10, 8, 10, 8], image: { type: 'jpeg', quality: .95 }, html2canvas: { scale: 2, useCORS: true, windowWidth: 794 }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.kpi', '.card', '.prow'] } }).from(f.contentDocument.body).outputPdf('blob');
   } finally { f.remove(); }
 }
@@ -126,6 +132,6 @@ const PDF_ROUTES = ['geral', 'lanc', 'plan', 'balanco'];
 function updatePdfBtn() { const b = $('#btnPdf'); if (b) b.hidden = true; }
 function injectPdfBar() {
   const v = $('#view'); if (!v || !PDF_ROUTES.includes(S.route) || v.querySelector('.pdfbar')) return;
-  v.insertAdjacentHTML('afterbegin', '<div class="pdfbar noprint"><button class="btn sm" id="btnPdf2">📄 Baixar PDF</button></div>');
+  v.insertAdjacentHTML('afterbegin', '<div class="pdfbar noprint"><button class="btn sm" id="btnPdf2">📥 Baixar PDF</button></div>');
 }
 document.addEventListener('click', e => { if (e.target.closest('#btnPdf2')) pagePdf(); });

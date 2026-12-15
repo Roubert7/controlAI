@@ -14,7 +14,7 @@ const S = { notif: mergeNotif(Store.get('notif', {})), perfil: Store.get('perfil
 function mergeNotif(n) { const d = JSON.parse(JSON.stringify(NOTIF_DEF)); for (const k in n) d[k] = typeof n[k] === 'object' && !Array.isArray(n[k]) ? { ...d[k], ...n[k] } : n[k]; for (const k in d.alerts) d.alerts[k] = { ...NOTIF_DEF.alerts[k], ...(n.alerts && n.alerts[k]) }; return d; }
 const ROUTES = {
   home: ['🏠', 'Início', viewHome], lanc: ['🧾', 'Lançamentos', viewLanc], plan: ['🗓️', 'Planejamento', viewPlan], geral: ['📊', 'Análise', viewGeral],
-  planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
+  notas: ['📝', 'Notas', viewNotas], planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
   mais: ['☰', 'Mais', viewMais], admin: ['🛡️', 'Painel Admin', viewAdmin], conta: ['👤', 'Minha conta', viewConta], suporte: ['💬', 'Suporte', viewSuporte],
 };
 
@@ -166,12 +166,22 @@ function viewLanc() {
   const L = applyFilters(S.tx).sort((a, b) => b.data.localeCompare(a.data)), shown = L.slice(0, S.limit), tot = sum(L.filter(t => t.tipo === 'Receita')) - sum(L.filter(isDesp));
   return `${filterBar(true)}
   <div class="filters"><span class="t-mut">${L.length} lançamentos · resultado ${brl(tot)}</span><span style="flex:1"></span><button class="btn" id="btnImp">✨ Importar</button><button class="btn primary" id="btnNew">＋ Novo lançamento</button></div>
-  <div class="card tbl-wrap" style="padding:0"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Favorecido</th><th>Categoria</th><th>Forma</th><th class="r">Valor</th><th>Origem</th><th></th></tr></thead><tbody>
-  ${shown.map(t => `<tr data-id="${t.id}" style="cursor:pointer"><td>${fmtD(t.data)}</td><td><span class="badge ${t.tipo}">${t.tipo}</span></td><td>${esc(t.favorecido)}</td><td>${esc(t.categoria)}</td><td>${esc(t.forma)}</td><td class="r ${t.tipo === 'Receita' ? 't-green' : ''}">${brl(t.valor)}</td><td class="t-mut">${esc(t.origem || '')}</td><td><button class="btn sm danger" data-del="${t.id}">🗑</button></td></tr>`).join('')}
-  </tbody></table></div>
-  <div class="lanc-cards card">${shown.map(t => `<div class="lc" data-id="${t.id}"><div class="ico">${emo(t.categoria)}</div><div class="mid"><b>${esc(t.favorecido)}</b><small>${fmtD(t.data)} · ${esc(catName(t.categoria))} · ${esc(t.forma)}<br><span class="tp tp-${t.tipo}">${{ Receita: '▲', Poupança: '▶' }[t.tipo] || '▼'} ${t.tipo}</span></small></div><div class="val ${t.tipo === 'Receita' ? 't-green' : ''}">${t.tipo === 'Receita' ? '+' : '−'}${brl(t.valor)}</div></div>`).join('')}</div>
+  ${lancGroups(shown)}
   ${L.length > S.limit ? `<div style="text-align:center;margin-top:14px"><button class="btn" id="more">Mostrar mais (${L.length - S.limit})</button></div>` : ''}
   ${!L.length ? '<div class="empty">Nenhum lançamento com esses filtros.</div>' : ''}`;
+}
+
+function dayLabel(iso) {
+  const d = new Date(iso + 'T12:00:00'), hoje = isoLocal(new Date()), ont = isoLocal(new Date(Date.now() - 864e5));
+  const wd = d.toLocaleDateString('pt-BR', { weekday: 'long' }), rest = d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  return { tag: iso === hoje ? 'Hoje' : iso === ont ? 'Ontem' : wd[0].toUpperCase() + wd.slice(1), rest };
+}
+function lancGroups(list) {
+  if (!list.length) return '';
+  const g = []; list.forEach(t => { const l = g[g.length - 1]; l && l.d === t.data ? l.t.push(t) : g.push({ d: t.data, t: [t] }); });
+  return g.map(x => { const net = sum(x.t.filter(t => t.tipo === 'Receita')) - sum(x.t.filter(isDesp)), dl = dayLabel(x.d);
+    return `<section class="dgrp"><header class="dgh"><div class="dgd"><b>${dl.tag}</b><small>${dl.rest}</small></div><div class="dgs"><small>${x.t.length} ${x.t.length > 1 ? 'lançamentos' : 'lançamento'}</small><b class="${net < 0 ? 't-red' : 't-green'}">${net < 0 ? '−' : '+'}${brl(Math.abs(net))}</b></div></header>
+    ${x.t.map(t => `<div class="lc" data-id="${t.id}"><div class="ico">${emo(t.categoria)}</div><div class="mid"><b>${esc(t.favorecido)}</b><small>${esc(catName(t.categoria))} · ${esc(t.forma)}${t.origem ? ' · <span class="t-mut">' + esc(t.origem) + '</span>' : ''}</small></div><div class="rt"><div class="val ${t.tipo === 'Receita' ? 't-green' : ''}">${t.tipo === 'Receita' ? '+' : '−'}${brl(t.valor)}</div><span class="tp tp-${t.tipo}">${{ Receita: '▲', Poupança: '▶' }[t.tipo] || '▼'} ${t.tipo}</span></div><button class="lcx" data-del="${t.id}" title="Excluir" aria-label="Excluir">🗑</button></div>`).join('')}</section>`; }).join('');
 }
 
 /* ---------- Formulário de lançamento ---------- */
