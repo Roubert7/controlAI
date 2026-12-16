@@ -11,7 +11,7 @@ function kbD() {
   S.kanban = d; return d;
 }
 const kbB = () => { const d = kbD(); return d.boards.find(b => b.id === d.cur) || d.boards[0]; };
-const kbSave = () => Store.set('kanban', S.kanban);
+const kbSave = () => { Store.set('kanban', S.kanban); if (window.kbHook) kbHook(); };
 const kbCard = id => kbB().cards.find(c => c.id === id);
 const kbHoje = () => new Date().toISOString().slice(0, 10);
 function kbDue(c) {
@@ -22,7 +22,7 @@ function kbDue(c) {
 function kbChk(c) { const n = (c.chk || []).length, d = (c.chk || []).filter(x => x.d).length; return { n, d }; }
 function kbView(bar) {
   const D = kbD(), B = kbB();
-  const top = `<div class="ktop"><select class="sel" id="kbSel">${D.boards.map(b => `<option value="${b.id}" ${b.id === B.id ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select><button class="btn" data-kc="bmenu" aria-label="Opções do quadro">⋮</button><button class="btn" data-kc="bnew">＋ Quadro</button></div>`;
+  const top = `<div class="ktop"><select class="sel" id="kbSel">${D.boards.map(b => `<option value="${b.id}" ${b.id === B.id ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select><button class="btn" data-kc="bshare" aria-label="Compartilhar quadro" title="Compartilhar">${B.share ? '🔗' : '📤'}</button><button class="btn" data-kc="bmenu" aria-label="Opções do quadro">⋮</button><button class="btn" data-kc="bnew">＋ Quadro</button></div>`;
   const cols = B.cols.map(col => {
     const cs = B.cards.filter(c => c.col === col.id), add = KS.add === col.id;
     return `<div class="kcol tcol tc${B.cols.indexOf(col) % 6}" data-col="${col.id}"><div class="kh"><b data-kc="cedit" data-col="${col.id}">${esc(col.nome)}</b><span>${cs.length}</span><button class="nbt" data-kc="cmenu" data-col="${col.id}" aria-label="Opções da lista">⋮</button></div>

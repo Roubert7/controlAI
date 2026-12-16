@@ -20,7 +20,7 @@ function viewHome() {
     ${plan ? `<div class="hm-pl"><span>Plano do mês</span><b>${Math.round(D / plan * 100)}% usado</b></div><div class="bar ${D > plan ? 'bad' : pc > 80 ? 'warn' : ''}"><i style="width:${pc}%"></i></div><small class="t-mut">${brl(D)} de ${brl(plan)} planejados</small>` : `<button class="btn sm" data-r="plan" style="margin-top:12px">Definir o plano do mês</button>`}</div>
   ${a0 ? `<button class="card hm-alert" data-r="${a0.go}"><span>${a0.ico}</span><div><b>${esc(a0.tit)}</b><small>${esc(a0.txt)}</small></div><i>›</i></button>` : ''}
   <h3 class="hm-h">Atalhos</h3>
-  <div class="hm-tiles">${tile('geral', '📊', 'Análise')}${tile('planos', '🎯', 'Metas')}${tile('balanco', '⚖️', 'Balanço')}${tile('calc', '🧮', 'Calculadoras')}${tile('notas', '📝', 'Notas')}${tile('conquistas', '🏆', 'Conquistas')}<button class="hm-tile" data-act="imp"><span>✨</span>Importar</button>${tile('plan', '🗓️', 'Planejar')}</div>
+  <div class="hm-tiles">${tile('geral', '📊', 'Análise')}${tile('planos', '🎯', 'Metas')}${tile('balanco', '⚖️', 'Balanço')}${tile('calc', '🧮', 'Calculadoras')}${tile('notas', '📝', 'Notas')}${tile('conquistas', '🏆', 'Conquistas')}</div>
   <div class="hm-h2"><h3>Últimas movimentações</h3><button class="btn sm ghost" data-r="lanc">Ver todas</button></div>
   <div class="card" style="padding:4px 12px">${last.map(t => `<div class="lc" data-id="${t.id}"><div class="ico">${emo(t.categoria)}</div><div class="mid"><b>${esc(t.favorecido)}</b><small>${fmtD(t.data)} · ${esc(catName(t.categoria))}</small></div><div class="val ${t.tipo === 'Receita' ? 't-green' : ''}">${t.tipo === 'Receita' ? '+' : '−'}${brl(t.valor)}</div></div>`).join('') || '<div class="empty">Nenhum lançamento ainda. Toque no ✨ para começar.</div>'}</div>`;
 }
@@ -35,12 +35,11 @@ function viewMais() {
   return `<div class="card mperfil"><div class="mp-top"><button class="avatar mp-av" data-act="avatar" style="${typeof avatarStyle === 'function' ? avatarStyle(S.perfil) : ''}">${typeof avatarHtml === 'function' ? avatarHtml(S.perfil) : ''}</button>
     <div><b>${esc(S.perfil.nome || 'Você')}</b><small class="t-mut">Nível ${s.lvl} · ${Math.round(s.xp)} XP · ${st.atual} dia${st.atual === 1 ? '' : 's'} seguidos</small></div></div>
     <div class="bar"><i style="width:${s.pct}%"></i></div><small class="t-mut">Faltam ${Math.round(s.toNext)} XP para o nível ${s.lvl + 1}</small>
-    <div class="mp-btns"><button class="btn primary" data-act="avatar">Meu avatar</button><button class="btn" data-act="cfg:dados">Meus dados</button></div></div>
+    <div class="mp-btns"><button class="btn primary" data-act="avatar">Meu avatar</button></div></div>
   ${sec('Meu dinheiro', row('r:resumo', '📬', 'Resumo do mês', 'Como foi o mês passado') + row('r:planos', '🎯', 'Metas e planos') + row('r:balanco', '⚖️', 'Balanço', 'Patrimônio e dívidas') + row('r:geral', '📊', 'Análise do mês', 'Gráficos e categorias'))}
-  ${sec('Ferramentas', row('r:calc', '🧮', 'Calculadoras') + row('r:notas', '📝', 'Notas', 'Listas de compras e tarefas') + row('r:patrimonio', '🏠', 'Patrimônio', 'Imóveis, veículos, IPTU e IPVA') + row('r:ir', '📑', 'Imposto de Renda', 'Dúvidas, como fazer e links') + row('imp', '✨', 'Importar com IA', 'Fatura, extrato ou comprovante') + row('r:extras', '✨', 'Extras', 'Resumo do mês, backup, assinaturas'))}
+  ${sec('Ferramentas', row('r:calc', '🧮', 'Calculadoras') + row('r:notas', '📝', 'Notas', 'Listas de compras e tarefas') + row('r:patrimonio', '🏠', 'Patrimônio', 'Imóveis, veículos, IPTU e IPVA') + row('r:ir', '📑', 'Imposto de Renda', 'Dúvidas, como fazer e links') + row('r:extras', '✨', 'Extras', 'Assinaturas, simulador, cartão do mês e backup'))}
   ${sec('Você', row('r:conquistas', '🏆', 'Conquistas', `${s.ok} de ${s.A.length || 50} desbloqueadas`) + (arcOk ? row('arcade', '🕹️', 'Arcade') : `<div class="mrow soon"><span class="mi">🔒</span><div><b>Arcade</b><small>Desbloqueia no nível ${ARC_LVL}</small></div></div>`))}
-  ${sec('Configurações', row('cfg:aparencia', '🎨', 'Aparência') + row('cfg:cats', '🏷️', 'Categorias') + row('cfg:notif', '⚙️', 'Ajustes gerais', 'Notificações, pagamentos, agenda, conexão'))}
-  ${sec('Conta', row('r:conta', '👤', 'Minha conta', 'E-mail, login, contato e senha') + row('tour', '🎓', 'Tutoriais', 'Passo a passo do app e dos lançamentos') + row('r:suporte', '💬', 'Falar com o suporte', 'Abrir um chamado') + (typeof isAdmin === 'function' && isAdmin() ? row('r:admin', '🛡️', 'Painel Admin', 'Usuários, acessos e uso da IA') : ''))}
+  ${sec('Conta', row('r:conta', '👤', 'Minha conta', 'E-mail, senha e contato') + row('tour', '🎓', 'Tutoriais', 'Passo a passo do app e dos lançamentos') + row('r:suporte', '💬', 'Falar com o suporte', 'Abrir um chamado') + (typeof isAdmin === 'function' && isAdmin() ? row('r:admin', '🛡️', 'Painel Admin', 'Usuários, acessos e uso da IA') : ''))}
   <button class="btn danger mlogout" data-act="logout">Sair do app</button><div class="t-mut" style="text-align:center;font-size:12px;margin:12px 0 24px">Controlei7 · v34</div>`;
 }
 
@@ -84,5 +83,5 @@ document.addEventListener('click', e => {
 /* ---------- filtros recolhidos ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-ftog]'); if (t) { S.fopen = !S.fopen; render(); return; }
-  const g = e.target.closest('[data-shut]'); if (g) { S.shut = S.shut || {}; S.shut[g.dataset.shut] = !S.shut[g.dataset.shut]; render(); }
+  const g = e.target.closest('[data-shut]'); if (g) { S.shut = S.shut || {}; S.shut[g.dataset.shut] = S.shut[g.dataset.shut] === false; render(); }
 });

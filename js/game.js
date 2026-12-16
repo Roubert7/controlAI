@@ -145,8 +145,7 @@ function openUserMenu() {
   const it = (a, e, l, ex = '') => `<button class="ui" data-um="${a}"><span>${e}</span>${l}${ex}</button>`, sub = CFG_TABS.filter(([k]) => ['notif', 'trans', 'pag', 'fixos', 'agenda', 'conexao'].includes(k));
   el.innerHTML = `<div class="uhd"><div class="avatar" style="${avatarStyle(S.perfil)}">${avatarHtml(S.perfil)}</div><div><b>${esc(S.perfil.nome || 'Você')}</b><small class="t-mut">Nível ${s.lvl} · ${s.xp} XP</small></div></div>
   ${it('cfg:dados', '👤', 'Meus dados')}${it('cfg:aparencia', '🎨', 'Aparência')}${it('cfg:cats', '🏷️', 'Categorias')}
-  <button class="ui" data-um="more"><span>⚙️</span>Ajustes gerais<i class="chev">▾</i></button><div class="usub" hidden>${sub.map(([k, i, l]) => `<button class="ui s" data-um="cfg:${k}"><span>${i}</span>${l}</button>`).join('')}</div>
-  <div class="usep"></div>${it('go:conquistas', '🏆', 'Conquistas e avatar')}${it('go:calc', '🧮', 'Calculadoras')}${it('go:extras', '✨', 'Extras')}`;
+  <button class="ui" data-um="more"><span>⚙️</span>Ajustes gerais<i class="chev">▾</i></button><div class="usub" hidden>${sub.map(([k, i, l]) => `<button class="ui s" data-um="cfg:${k}"><span>${i}</span>${l}</button>`).join('')}</div>`;
   document.body.appendChild(el);
   el.onclick = e => { const b = e.target.closest('[data-um]'); if (!b) return; const a = b.dataset.um; if (a === 'more') { el.querySelector('.usub').hidden = !el.querySelector('.usub').hidden; b.classList.toggle('open'); } else if (a.startsWith('cfg:')) goCfg(a.slice(4)); else { closeUserMenu(); location.hash = a.slice(3); } };
   setTimeout(() => document.addEventListener('click', function f(e) { if (!e.target.closest('#umenu')) { closeUserMenu(); document.removeEventListener('click', f); } }), 0);

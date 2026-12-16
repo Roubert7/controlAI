@@ -90,7 +90,9 @@ function planDel(cat) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; const a = b.dataset.pl; a === 'del' ? planDel(b.dataset.c) : planLine(a === 'edit' ? b.dataset.c : null, b.dataset.g); });
 const NAVH = [], HELP = { lanc: 'menu', plan: 'planejamento', planos: 'metas', notas: 'notas', perfil: 'categorias', ir: 'ir', patrimonio: 'patrimonio' };
 function route() {
-  S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  const prev = S.route; S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  const back = window.NAV_BACK || (NAVH.length > 1 && NAVH[NAVH.length - 2] === S.route), vw = $('#view'); window.NAV_BACK = false;
+  if (vw && prev !== S.route) { vw.classList.remove('pg-f', 'pg-b'); void vw.offsetWidth; vw.classList.add(back ? 'pg-b' : 'pg-f'); clearTimeout(vw._t); vw._t = setTimeout(() => vw.classList.remove('pg-f', 'pg-b'), 700); }
   if (NAVH[NAVH.length - 1] !== S.route) NAVH.push(S.route); if (NAVH.length > 30) NAVH.shift();
 
   document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === S.route || (b.closest('#bottom') && b.dataset.r === 'mais' && !['home','lanc','plan'].includes(S.route))));
@@ -411,18 +413,19 @@ function viewBalanco() {
 }
 
 /* ---------- Planejamento ---------- */
+const gShut = g => !(S.shut && S.shut[g] === false);
 function viewPlan() {
   const y = S.plAno, m = S.plMes, T = S.tx.filter(t => t.data.startsWith(y) && +t.data.slice(5, 7) - 1 === m), receita = sum(T.filter(t => t.tipo === 'Receita'));
   const groups = ['Essencial', 'Estilo de Vida', 'Investimentos & Dívidas', 'Outros']; let totP = 0, totR = 0;
   const rows = groups.map((g, gi) => {
     const cs = CATEGORIAS.filter(c => c.g === g).map(c => ({ n: c.n, p: budget(c.n, y, m), r: sum(T.filter(t => t.categoria === c.n && t.tipo !== 'Receita')) })).filter(c => c.p > 0 || c.r > 0), gp = sum(cs, c => c.p), gr = sum(cs, c => c.r); totP += gp; totR += gr;
     const dif = gr - gp, dpc = gp ? dif / gp * 100 : (gr ? 100 : 0), sg = dif > 0 ? '+' : '';
-    return `<div class="pgrp g${gi} ${S.shut && S.shut[g] ? 'shut' : ''}"><div class="gh"><b data-shut="${esc(g)}" role="button" tabindex="0">${S.shut && S.shut[g] ? '▸' : '▾'} ${g}</b><button class="btn sm primary" data-pl="new" data-g="${esc(g)}" title="Nova linha de planejamento em ${esc(g)}">＋ Linha</button></div>
-      <div class="gs"><div><small>Planejado</small><b>${brl(gp)}</b></div><div><small>Realizado</small><b>${brl(gr)}</b></div><div><small>Diferença</small><b class="${dif > 0 ? 't-red' : 't-green'}">${sg}${brl(dif)} (${sg}${Math.round(dpc)}%)</b></div></div></div>` +
+    return `<div class="pgrp g${gi} ${gShut(g) ? 'shut' : ''}"><div class="gh"><b data-shut="${esc(g)}" role="button" tabindex="0">${gShut(g) ? '▸' : '▾'} ${g}${cs.length ? ` <small class="gn">${cs.length}</small>` : ''}</b><button class="btn sm primary" data-pl="new" data-g="${esc(g)}" title="Nova linha de planejamento em ${esc(g)}">＋ Linha</button></div>
+      <div class="gs"><div><small>Planejado</small><b>${brl(gp)}</b></div><div><small>Realizado</small><b>${brl(gr)}</b></div><div><small>Diferença</small><b class="${dif > 0 ? 't-red' : 't-green'}">${sg}${brl(dif)} (${sg}${Math.round(dpc)}%)</b></div></div></div>` + '<div class="prows">' +
       (cs.length ? cs.map(c => { const pc = c.p ? c.r / c.p * 100 : (c.r ? 999 : 0);
         return `<div class="prow"><div class="pt"><span class="pe">${esc(emo(c.n))}</span><b>${esc(catName(c.n))}</b><span class="pa"><button class="btn sm" data-pl="edit" data-c="${esc(c.n)}" data-g="${esc(g)}" title="Editar linha">✎</button><button class="btn sm danger" data-pl="del" data-c="${esc(c.n)}" title="Remover linha">🗑</button></span></div>
         <div class="pb"><label class="pf">Planejado<input class="inp pl-in" data-orc="${esc(c.n)}" inputmode="decimal" value="${c.p ? String(c.p).replace('.', ',') : ''}" placeholder="0"></label><div class="pf">Realizado<b>${brl(c.r)}</b></div>
-        <div class="pf pg">${pc > 900 ? 'Sem plano' : Math.round(pc) + '%'}<div class="bar ${pc > 100 ? 'bad' : pc > 80 ? 'warn' : ''}"><i style="width:${Math.min(100, pc)}%"></i></div></div></div></div>`; }).join('') : '<div class="empty" style="padding:10px">Nenhuma linha neste grupo. Toque em ＋ Linha.</div>');
+        <div class="pf pg">${pc > 900 ? 'Sem plano' : Math.round(pc) + '%'}<div class="bar ${pc > 100 ? 'bad' : pc > 80 ? 'warn' : ''}"><i style="width:${Math.min(100, pc)}%"></i></div></div></div></div>`; }).join('') : '<div class="empty" style="padding:10px">Nenhuma linha neste grupo. Toque em ＋ Linha.</div>') + '</div>';
   }).join('');
   const sobra = receita - totP;
   return `<div class="filters"><select class="sel" id="plAno">${opts(anos(), y)}</select><select class="sel" id="plMes">${MESES.map((n, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${n[0].toUpperCase() + n.slice(1)}</option>`).join('')}</select><button class="btn sm" id="plRep">Replicar este mês no ano todo</button></div>
@@ -577,7 +580,7 @@ function modal(html, wide) {
   $('.ov').onmousedown = e => { if (e.target.classList.contains('ov')) closeModal(); };
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
 }
-const closeModal = () => $('#modalRoot').innerHTML = '';
+const closeModal = () => { const o = $('#modalRoot .ov'); if (!o || o.classList.contains('out')) return; o.classList.add('out'); setTimeout(() => { if (o.isConnected && o.classList.contains('out')) o.remove(); }, 200); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); toggleQuick(false); } });
 function toast(msg, act, fn) {
   const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span>${esc(msg)}</span>${act ? `<button>${esc(act)}</button>` : ''}`;

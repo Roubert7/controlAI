@@ -1,5 +1,5 @@
 /* ===== Extras: assinaturas, resumo do mês, conquistas, simulador, comprovante por foto, offline, integrações ===== */
-const EX_TABS = [['subs', '📺', 'Assinaturas'], ['resumo', '🗓️', 'Resumo do mês'], ['sim', '🎯', 'Simulador'], ['integ', '🔌', 'Backup e Telegram']];
+const EX_TABS = [['subs', '📺', 'Assinaturas'], ['resumo', '🗓️', 'Cartão do mês'], ['sim', '🎯', 'Simulador'], ['integ', '🔌', 'Backup e Telegram']];
 const ymOf = d => d.slice(0, 7);
 const mesNome = ym => { const [y, m] = ym.split('-'); return MESES[+m - 1] + ' ' + y; };
 const pct1 = n => n.toFixed(1).replace('.', ',') + '%';

@@ -26,7 +26,7 @@ function nItem(l, i) {
 function nLista(L) {
   if (!L.length) return '<div class="empty">Nenhuma lista nesta categoria.</div>';
   return `<div class="ngrid">${L.map(l => { const [, ico, cn] = nCat(l.cat), p = nProg(l);
-    return `<section class="card nlist" data-l="${l.id}"><header class="nlh"><span class="nli">${ico}</span><div class="nlt"><b>${esc(l.titulo)}</b><small>${cn} · ${p.d}/${p.n} feitos</small></div><button class="nbt" data-na="editl" aria-label="Editar lista">✎</button><button class="nbt" data-na="dell" aria-label="Excluir lista">🗑</button></header>
+    return `<section class="card nlist" data-l="${l.id}"><header class="nlh"><span class="nli">${ico}</span><div class="nlt"><b>${esc(l.titulo)}</b><small>${cn} · ${p.d}/${p.n} feitos${l.share ? ' · 🔗 compartilhada' : ''}</small></div><button class="nbt" data-na="share" aria-label="Compartilhar lista" title="Compartilhar">${l.share ? '🔗' : '📤'}</button><button class="nbt" data-na="editl" aria-label="Editar lista">✎</button><button class="nbt" data-na="dell" aria-label="Excluir lista">🗑</button></header>
       <div class="bar"><i style="width:${p.p}%"></i></div>
       <div class="nitems">${l.itens.map(i => nItem(l, i)).join('') || '<div class="t-mut" style="padding:10px 4px">Lista vazia. Adicione o primeiro item abaixo.</div>'}</div>
       <form class="nadd" data-l="${l.id}"><input class="inp" placeholder="＋ Adicionar item e tocar Enter" maxlength="120" autocomplete="off"><button class="btn primary sm" type="submit">Adicionar</button></form></section>`; }).join('')}</div>`;
