@@ -25,7 +25,7 @@ function kbView(bar) {
   const top = `<div class="ktop"><select class="sel" id="kbSel">${D.boards.map(b => `<option value="${b.id}" ${b.id === B.id ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select><button class="btn" data-kc="bmenu" aria-label="Opções do quadro">⋮</button><button class="btn" data-kc="bnew">＋ Quadro</button></div>`;
   const cols = B.cols.map(col => {
     const cs = B.cards.filter(c => c.col === col.id), add = KS.add === col.id;
-    return `<div class="kcol tcol" data-col="${col.id}"><div class="kh"><b data-kc="cedit" data-col="${col.id}">${esc(col.nome)}</b><span>${cs.length}</span><button class="nbt" data-kc="cmenu" data-col="${col.id}" aria-label="Opções da lista">⋮</button></div>
+    return `<div class="kcol tcol tc${B.cols.indexOf(col) % 6}" data-col="${col.id}"><div class="kh"><b data-kc="cedit" data-col="${col.id}">${esc(col.nome)}</b><span>${cs.length}</span><button class="nbt" data-kc="cmenu" data-col="${col.id}" aria-label="Opções da lista">⋮</button></div>
     <div class="kbody">${cs.map(kbFace).join('')}
     ${add ? `<form class="kadd" data-col="${col.id}"><textarea class="inp" rows="2" placeholder="Título do cartão…" maxlength="140"></textarea><div><button class="btn primary sm" type="submit">Adicionar cartão</button><button class="btn sm" type="button" data-kc="acancel">✕</button></div></form>` : `<button class="kadd0" data-kc="aopen" data-col="${col.id}">＋ Adicionar cartão</button>`}</div></div>`;
   }).join('');
@@ -88,7 +88,7 @@ document.addEventListener('click', async e => {
     if (S.kanban.boards.length < 2) return toast('Mantenha pelo menos um quadro'); if (!confirm(`Excluir o quadro "${B.nome}" com todos os cartões?`)) return; S.kanban.boards = S.kanban.boards.filter(q => q !== B); S.kanban.cur = S.kanban.boards[0].id; kbSave(); closeModal(); render(); }), 0);
   if (a === 'open' || (cardEl && !a)) return;
   /* dentro do cartão */
-  const c = kbCard(KS.card); if (!c) return; const re = () => { kbSave(); kbOpen(c.id); };
+  const c = kbCard(KS.card); if (!c) return; const re = () => { kbSave(); render(); kbOpen(c.id); };
   if (a === 'ctog') { c.done = !c.done; return re(); }
   if (a === 'cdel') { if (!confirm('Excluir este cartão?')) return; for (const x of c.anx || []) irTx('readwrite', s => s.delete(x.id)).catch(() => 0); B.cards = B.cards.filter(x => x !== c); kbSave(); closeModal(); return render(); }
   if (a === 'lab') { const v = b.dataset.v; c.labels = (c.labels || []).includes(v) ? c.labels.filter(x => x !== v) : [...(c.labels || []), v]; return re(); }

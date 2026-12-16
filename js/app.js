@@ -14,7 +14,7 @@ const S = { notif: mergeNotif(Store.get('notif', {})), perfil: Store.get('perfil
 function mergeNotif(n) { const d = JSON.parse(JSON.stringify(NOTIF_DEF)); for (const k in n) d[k] = typeof n[k] === 'object' && !Array.isArray(n[k]) ? { ...d[k], ...n[k] } : n[k]; for (const k in d.alerts) d.alerts[k] = { ...NOTIF_DEF.alerts[k], ...(n.alerts && n.alerts[k]) }; return d; }
 const ROUTES = {
   home: ['🏠', 'Início', viewHome], lanc: ['🧾', 'Lançamentos', viewLanc], plan: ['🗓️', 'Planejamento', viewPlan], geral: ['📊', 'Análise', viewGeral],
-  notas: ['📝', 'Notas', viewNotas], patrimonio: ['🏠', 'Patrimônio', viewPatrimonio], resumo: ['📬', 'Resumo do mês', viewResumo], ir: ['📑', 'Imposto de Renda', viewIR], planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
+  jogos: ['🕹️', 'Arcade', viewJogos], notas: ['📝', 'Notas', viewNotas], patrimonio: ['🏠', 'Patrimônio', viewPatrimonio], resumo: ['📬', 'Resumo do mês', viewResumo], ir: ['📑', 'Imposto de Renda', viewIR], planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
   mais: ['☰', 'Mais', viewMais], admin: ['🛡️', 'Painel Admin', viewAdmin], conta: ['👤', 'Minha conta', viewConta], suporte: ['💬', 'Suporte', viewSuporte],
 };
 
@@ -45,6 +45,12 @@ async function boot() {
   renderAvatar();
   $('#sideImp').onclick = () => { document.body.classList.remove('drawer'); openImport(); };
   addEventListener('hashchange', route); route();
+  /* voltar/início: pilha própria + trava para o botão voltar do celular não fechar o app */
+  $('#backBtn').onclick = () => { NAVH.pop(); const p = NAVH.pop(); location.hash = p || 'home'; };
+  $('#homeBtn').onclick = () => { location.hash = 'home'; };
+  $('#helpBtn').onclick = () => { const k = HELP[S.route]; if (k === 'menu') tourMenu(); else if (k) tourStart(k); };
+  history.replaceState({ app: 'base' }, ''); history.pushState({ app: 'top' }, '');
+  addEventListener('popstate', e => { if (!(e.state && e.state.app === 'base')) return; history.replaceState({ app: 'top' }, '', '#' + S.route); history.pushState({ app: 'top' }, '', '#' + S.route); if (document.querySelector('#modalRoot .ov')) return closeModal(); if (S.route !== 'home') { NAVH.length = 0; location.hash = 'home'; } else toast('Para sair do app, use o botão Início do celular'); });
   setupOffline();
   if (Api.live) syncLive(); else { runFixos(); checkSubAlerts(); }
 }
@@ -85,13 +91,16 @@ function planDel(cat) {
   $('#pdo').onclick = async () => { const fw = $('#pdf').checked; closeModal(); for (let k = m; k < (fw ? 12 : m + 1); k++) S.orc[`${y}-${k}|${cat}`] = 0; await Api.saveOrcamento(S.orc); render(); pushNotif(true); toast('Linha removida'); };
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; const a = b.dataset.pl; a === 'del' ? planDel(b.dataset.c) : planLine(a === 'edit' ? b.dataset.c : null, b.dataset.g); });
+const NAVH = [], HELP = { home: 'app', lanc: 'menu', plan: 'planejamento', planos: 'metas', notas: 'notas', perfil: 'categorias', ir: 'ir', patrimonio: 'patrimonio' };
 function route() {
   S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
+  if (NAVH[NAVH.length - 1] !== S.route) NAVH.push(S.route); if (NAVH.length > 30) NAVH.shift();
+  const nh = S.route !== 'home'; $('#backBtn').hidden = !nh; $('#homeBtn').hidden = !nh; document.body.classList.toggle('inner', nh); $('#helpBtn').hidden = !HELP[S.route];
   document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === S.route || (b.closest('#bottom') && b.dataset.r === 'mais' && !['home','lanc','plan'].includes(S.route))));
   document.body.classList.remove('drawer'); toggleQuick(false);
   $('#title').textContent = ROUTES[S.route][1]; typeof updatePdfBtn === 'function' && updatePdfBtn(); render(); scrollTo(0, 0);
 }
-function render() { $('#view').innerHTML = ROUTES[S.route][2](); bind(); typeof injectPdfBar === 'function' && injectPdfBar(); typeof tourRoute === 'function' && tourRoute(); typeof resumoAuto === 'function' && resumoAuto(); updateBell(); typeof checkAch === 'function' && checkAch(); }
+function render() { if (S.route === 'jogos' && $('#arc')) return; $('#view').innerHTML = ROUTES[S.route][2](); bind(); typeof injectPdfBar === 'function' && injectPdfBar(); typeof tourRoute === 'function' && tourRoute(); typeof resumoAuto === 'function' && resumoAuto(); updateBell(); typeof checkAch === 'function' && checkAch(); }
 async function reload() { S.tx = await Api.list(); render(); }
 
 /* ---------- filtros ---------- */
@@ -438,7 +447,7 @@ function computeAlerts() {
     const baixo = S.planos.filter(p => { const c = planCalc(p); return c.falta && c.ate && p.aporte < c.need; });
     if (baixo.length) out.push({ k: 0, ico: '🎯', tit: `${baixo.length} ${baixo.length > 1 ? 'metas com aporte' : 'meta com aporte'} abaixo do necessário`, txt: baixo.map(p => p.nome).join(', '), go: 'planos' });
   }
-  try { const rs = Store.get('resumo', {}), now = ymNow(), pv = ymAdd(now, -1); if (rs.ult !== now && S.tx.some(t => t.data.startsWith(pv))) out.push({ k: 70, ico: '📬', tit: `Seu resumo de ${MESES[+pv.slice(5, 7) - 1]} está pronto`, txt: 'Veja como foi o mês e onde economizar', go: 'resumo' }); } catch (e) { }
+  try { const rs = Store.get('resumo', {}), now = ymNow(), pv = ymAdd(now, -1); if ((new Date().getDate() <= 10 || rs.ult !== now) && S.tx.some(t => t.data.startsWith(pv))) out.push({ k: 70, ico: '📬', tit: `Seu resumo de ${MESES[+pv.slice(5, 7) - 1]} está pronto`, txt: 'Receitas, despesas, pontos a melhorar e economias', go: 'resumo' }); } catch (e) { }
   try { if (typeof irAlert === 'function') { const a = irAlert(); a && out.push(a); } } catch (e) { }
   try { if (typeof patVenc === 'function') patVenc().filter(v => v.dias <= 30).slice(0, 3).forEach(v => out.push({ k: 50 - v.dias, ico: v.ico, tit: `${v.nome} de ${v.p.nome} vence ${v.dias === 0 ? 'hoje' : 'em ' + v.dias + ' dia' + (v.dias === 1 ? '' : 's')}`, txt: v.dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }), go: 'patrimonio' })); } catch (e) { }
   return out.sort((a, b) => b.k - a.k);
