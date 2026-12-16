@@ -65,7 +65,7 @@ const TOUR_CATS = [
 const TOUR_NOTAS = [
   { ico: '📝', t: 'Notas', d: 'Listas de <b>compras</b> (mercado, feira, açougue, festa) e de <b>tarefas</b>, para você riscar o que já fez.' },
   { sel: '[data-na="newlist"]', ico: '➕', t: 'Nova lista', d: 'Dê um <b>título</b> e escolha a <b>categoria</b> (Mercado, Feira, Açougue, Festa, Compras, Tarefas…).' },
-  { sel: '.nadd', ico: '⌨️', t: 'Adicionar itens', d: 'Digite o item e toque <b>Enter</b>. Dá para editar ou excluir cada linha pelos botões ✎ e 🗑.' },
+  { sel: '.nadd', ico: '⌨️', t: 'Adicionar itens', d: 'Digite o item e toque <b>Enter</b>. Dá para editar ou excluir cada linha pelos botões ✏️ e 🗑.' },
   { sel: '.nck', ico: '✅', t: 'Marcar como feito', d: 'Toque no círculo e a linha é <b>riscada</b> com uma animação. A barra mostra o progresso da lista.' },
   { sel: '.seg', ico: '▦', t: 'Lista ou Kanban', d: 'No <b>Kanban</b> os itens se organizam em <b>A fazer · Em andamento · Parado · Feito</b>. Arraste os cartões ou use ◀ ▶. O status também se muda ao editar o item.' },
 ];

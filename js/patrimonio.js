@@ -31,7 +31,7 @@ function viewPatrimonio() {
 function patCard(p) {
   const [ico, nm] = PAT_TIPOS[p.tipo] || PAT_TIPOS.outro, imp = patImposto(p), venc = patVenc().filter(v => v.p.id === p.id);
   const ln = (a, b) => b ? `<div class="ln"><span>${a}</span><b>${b}</b></div>` : '';
-  return `<section class="card nlist" data-pid="${p.id}"><header class="nlh"><span class="nli">${ico}</span><div class="nlt"><b>${esc(p.nome)}</b><small>${nm}${p.cidade ? ' · ' + esc(p.cidade) : ''}${p.placa ? ' · ' + esc(p.placa) : ''}</small></div><button class="nbt" data-pa="edit" aria-label="Editar">✎</button><button class="nbt" data-pa="del" aria-label="Excluir">🗑</button></header>
+  return `<section class="card nlist" data-pid="${p.id}"><header class="nlh"><span class="nli">${ico}</span><div class="nlt"><b>${esc(p.nome)}</b><small>${nm}${p.cidade ? ' · ' + esc(p.cidade) : ''}${p.placa ? ' · ' + esc(p.placa) : ''}</small></div><button class="nbt" data-pa="edit" aria-label="Editar">✏️</button><button class="nbt" data-pa="del" aria-label="Excluir">🗑</button></header>
     ${ln('Valor estimado', patValor(p) ? brl(patValor(p)) : '')}${ln('Valor de aquisição (IR)', p.aq ? brl(pn(p.aq)) : '')}
     ${p.tipo === 'imovel' ? ln('IPTU por ano', imp ? brl(imp) : '') : p.tipo === 'veiculo' ? ln(`IPVA por ano${p.ipvaAliq ? ' (' + String(p.ipvaAliq).replace('.', ',') + '%)' : ''}`, imp ? brl(imp) : '') : ''}
     ${imp && p.tipo === 'imovel' && p.cotaDesc ? ln('Cota única com desconto', brl(imp * (1 - pn(p.cotaDesc) / 100))) : ''}

@@ -1,5 +1,5 @@
 /* Compartilhar listas de Notas por link (quem recebe não precisa de conta). Dados: shares/{chave} no Firestore. */
-const SH_DEV = Math.random().toString(36).slice(2, 8), SH = { unsub: {}, t: {} };
+const SH_DEV = Math.random().toString(36).slice(2, 8), SH = { unsub: {}, t: {}, cb: {} };
 const shOn = () => typeof FB !== "undefined" && !!(FB.user && FB.db);
 const shKey = () => { const a = new Uint8Array(24); crypto.getRandomValues(a); return [...a].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); };
 const shUrl = k => new URL('c.html', location.href).href.split('#')[0] + '#' + k;
@@ -19,7 +19,7 @@ function shListen() {
   if (!shOn()) return;
   notas().filter(l => l.share && !SH.unsub[l.share.key]).forEach(l => {
     const key = l.share.key;
-    SH.unsub[key] = shRef(key).onSnapshot(s => {
+    SH.unsub[key] = shRef(key).onSnapshot(SH.cb[key] = s => {
       const cur = notas().find(x => x.share && x.share.key === key); if (!cur) return;
       if (!s.exists) { delete cur.share; _notasSave(); SH.unsub[key](); delete SH.unsub[key]; return; }
       const d = s.data(), mine = d.by === SH_DEV; cur.share.n = Object.keys(d.membros || {}).length;
@@ -76,7 +76,7 @@ function kbListen() {
   if (!shOn() || !S.kanban) return;
   S.kanban.boards.filter(b => b.share && !SH.unsub[b.share.key]).forEach(b => {
     const key = b.share.key;
-    SH.unsub[key] = shRef(key).onSnapshot(s => {
+    SH.unsub[key] = shRef(key).onSnapshot(SH.cb[key] = s => {
       const cur = (S.kanban || kbD()).boards.find(x => x.share && x.share.key === key); if (!cur) return;
       if (!s.exists) { delete cur.share; Store.set('kanban', S.kanban); SH.unsub[key](); delete SH.unsub[key]; return; }
       const d = s.data(); cur.share.n = Object.keys(d.membros || {}).length;
@@ -126,3 +126,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-kc="
 
 /* garante que as escutas ao vivo existam mesmo se o login terminar depois de abrir a tela, e ressincroniza ao voltar para a aba */
 setInterval(() => { try { shListen(); kbListen(); } catch (e) { } }, 4000);
+/* atualização automática invisível: a cada 6 s (só com a tela aberta) busca no servidor o que os convidados mudaram */
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || !shOn()) return;
+  Object.keys(SH.cb).forEach(k => { shRef(k).get({ source: 'server' }).then(SH.cb[k]).catch(() => { }); });
+}, 6000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && shOn()) Object.keys(SH.cb).forEach(k => shRef(k).get({ source: 'server' }).then(SH.cb[k]).catch(() => { })); });

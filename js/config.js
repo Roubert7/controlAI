@@ -57,7 +57,7 @@ function viewPerfil() {
 function cfgDados() {
   const p = perfil();
   const f = (k, l, ph) => `<div class="fld"><label>${l}</label><input class="inp" data-pf="${k}" placeholder="${ph || ''}" value="${esc(p[k] || '')}"></div>`;
-  return `<div class="card prof"><div class="avwrap" id="bigAv" title="Alterar foto"><div class="avatar big" style="${avatarStyle()}">${avatarHtml()}</div><span class="avedit">✎</span></div><div><h2>${esc(p.nome || 'Seu nome')}</h2><span class="t-mut">${esc([p.profissao, p.email].filter(Boolean).join(' · ') || 'Complete seus dados ao lado')}</span></div></div>
+  return `<div class="card prof"><div class="avwrap" id="bigAv" title="Alterar foto"><div class="avatar big" style="${avatarStyle()}">${avatarHtml()}</div><span class="avedit">✏️</span></div><div><h2>${esc(p.nome || 'Seu nome')}</h2><span class="t-mut">${esc([p.profissao, p.email].filter(Boolean).join(' · ') || 'Complete seus dados ao lado')}</span></div></div>
       <div class="card"><h3>👤 Meus dados</h3>${f('nome', 'Nome', 'Como quer ser chamado')}${f('email', 'E-mail')}${f('contato', 'Contato')}${f('profissao', 'Profissão')}${f('descricao', 'Sobre você')}
       <button class="btn" id="pfPhoto" style="margin-bottom:12px">🖼 Alterar foto ou avatar</button><br>
       <button class="btn primary" id="pfSave">Salvar perfil</button></div>`;
@@ -84,7 +84,7 @@ function cfgConexao() { const cfg = Store.get('cfg', {}); return `      <div cla
 
 /* ---------- Categorias ---------- */
 const lista = (titulo, sub, novo, linhas) => `<div class="card"><div class="chd"><div><h3 style="margin:0">${titulo}</h3><small class="t-mut">${sub}</small></div><button class="btn primary sm" data-ca="${novo}">＋ Novo</button></div><div class="clist">${linhas || '<div class="empty">Nada cadastrado.</div>'}</div></div>`;
-const acoes = (k, i) => `<div class="cact"><button class="btn sm" data-ca="${k}.edit" data-i="${i}">✎</button><button class="btn sm danger" data-ca="${k}.del" data-i="${i}">🗑</button></div>`;
+const acoes = (k, i) => `<div class="cact"><button class="btn sm" data-ca="${k}.edit" data-i="${i}">✏️</button><button class="btn sm danger" data-ca="${k}.del" data-i="${i}">🗑</button></div>`;
 function cfgCats() {
   const q = (S.cfgQ || '').toLowerCase();
   const rows = S.cat.categorias.map((c, i) => ({ c, i })).filter(({ c }) => !q || (c.n + c.d).toLowerCase().includes(q))

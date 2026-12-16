@@ -78,7 +78,7 @@ const ST = { novo: 'A fazer', andamento: 'Em andamento', parado: 'Parado', feito
 const key = location.hash.slice(1).trim();
 const app = $('#app'); let D = null, nome = localStorage.getItem('c7_guest') || '';
 const AD = `<div class="card ad"><div style="display:flex;gap:14px;align-items:center"><div class="lg"><img src="assets/icon.png" alt=""></div><div><h2>Controlei7</h2><small style="color:#bde9cb">Seu controle financeiro, grátis</small></div></div>
-<p>Gostou de colaborar? Organize também o seu dinheiro, baixe o app. É gratuito 😉<br><b>Algumas das funções do app para facilitar sua vida financeira:</b></p>
+<p><b>Gostou de colaborar?</b><br>Organize também o seu dinheiro, baixe o app. É gratuito&nbsp;😉<br><b>Algumas das funções do app para facilitar sua vida financeira:</b></p>
 <ul><li>📷 Lançar gastos por foto</li><li>✨ IA que categoriza</li><li>🎯 Planejamento e metas</li><li>📑 Ajuda com o Imposto de Renda</li><li>📝 Notas e Kanban</li><li>📬 Resumo mensal</li></ul>
 <a class="cta" href="index.html">Criar minha conta grátis</a><div class="free">Sem cartão. Leva menos de 1 minuto.</div></div>`;
 function msg(e, t, p) { app.innerHTML = `<div class="msg"><div class="e">${e}</div><h1>${t}</h1><p class="sub">${p}</p></div>${AD}`; }
@@ -86,7 +86,7 @@ function render() {
   if (!D) return; if (D.tipo === 'kanban') return renderK(); document.querySelector('.wrap').style.maxWidth = ''; const it = D.itens || [], n = it.length, f = it.filter(i => i.st === 'feito').length, edit = D.modo === 'edit';
   document.title = D.titulo + ' · Controlei7';
   app.innerHTML = `<div class="card"><h1>${CATS[D.cat] || '📝'} ${esc(D.titulo)}</h1><div class="sub">${f} de ${n} feitos</div><div class="bar"><i style="width:${n ? f / n * 100 : 0}%"></i></div>
-  ${nome ? `<span class="who" id="who">👤 ${esc(nome)} ✎</span>` : ''}${edit ? '' : '<div class="ro">👁️ Você pode só ver esta lista. Quem a criou não liberou edição.</div>'}
+  ${nome ? `<span class="who" id="who">👤 ${esc(nome)} ✏️</span>` : ''}${edit ? '' : '<div class="ro">👁️ Você pode só ver esta lista. Quem a criou não liberou edição.</div>'}
   <div style="margin-top:6px">${it.map(i => `<div class="it ${i.st === 'feito' ? 'done' : ''}" data-id="${esc(i.id)}"><button class="ck" ${edit ? '' : 'disabled'} data-a="tog" aria-label="Marcar"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <div class="t">${esc(i.txt)}${i.by ? `<div class="by">${esc(i.by)}</div>` : ''}</div>${i.st !== 'novo' && i.st !== 'feito' ? `<button class="st ${i.st}" ${edit ? 'data-a="st"' : 'disabled'}>${ST[i.st]}</button>` : ''}${edit ? '<button class="x" data-a="del" aria-label="Remover">🗑</button>' : ''}</div>`).join('') || '<p class="sub" style="padding:14px 0">Lista vazia.</p>'}</div>
   ${edit ? '<form id="add"><input placeholder="Adicionar item" maxlength="120" autocomplete="off"><button class="b">Adicionar</button></form>' : ''}</div>
@@ -111,7 +111,7 @@ function renderK() {
   document.title = D.titulo + ' · Controlei7';
   const n = B.cards.length, f = B.cards.filter(c => c.done).length;
   app.innerHTML = `<div class="card"><h1>🗂️ ${esc(D.titulo)}</h1><div class="sub">${n} cartões · ${f} concluídos</div>
-  ${nome ? `<span class="who" id="who">👤 ${esc(nome)} ✎</span>` : ''}${edit ? '' : '<div class="ro">👁️ Você pode só ver este quadro.</div>'}</div>
+  ${nome ? `<span class="who" id="who">👤 ${esc(nome)} ✏️</span>` : ''}${edit ? '' : '<div class="ro">👁️ Você pode só ver este quadro.</div>'}</div>
   <div class="kb">${B.cols.map((col, ix) => { const cs = B.cards.filter(c => c.col === col.id); return `<div class="kcol tc${ix % 6}" data-col="${esc(col.id)}"><div class="kh"><b>${esc(col.nome)}</b><span>${cs.length}</span></div><div class="kbody">
     ${cs.map(c => { const ch = (c.chk || []).length, cd = (c.chk || []).filter(x => x.d).length, bd = [c.desc ? '<span class="tb">☰</span>' : '', due(c), ch ? `<span class="tb ${cd === ch ? 'ok' : ''}">☑ ${cd}/${ch}</span>` : '', (c.com || []).length ? `<span class="tb">💬 ${c.com.length}</span>` : ''].join('');
       return `<div class="tcard ${c.done ? 'done' : ''}" data-id="${esc(c.id)}">${c.cor ? `<div class="tcov" style="background:${esc(c.cor)}"></div>` : ''}<div class="tin">${(c.labels || []).length ? `<div class="tlabs">${c.labels.map(l => `<i style="background:${esc(l)}"></i>`).join('')}</div>` : ''}<div class="trow"><button class="kck ${c.done ? 'on' : ''}" ${edit ? 'data-z="tog"' : 'disabled'} aria-label="Concluir">${SVGK}</button><span class="ntt">${esc(c.t)}</span></div>${bd.trim() ? `<div class="tbs">${bd}</div>` : ''}</div></div>`; }).join('')}
@@ -176,7 +176,16 @@ function entrar() { ref.update(new firebase.firestore.FieldPath('membros', nome)
 function start() {
   if (!key || key.length < 16) return msg('🔗', 'Link incompleto', 'Peça para quem compartilhou enviar o link de novo.');
   try { firebase.initializeApp(FB_CONFIG); db = firebase.firestore(); ref = db.collection('shares').doc(key); } catch (e) { return msg('⚠️', 'Não foi possível abrir', 'Tente novamente em instantes.'); }
-  ref.onSnapshot(s => { if (!s.exists) { D = null; return msg('🚫', 'Lista indisponível', 'Quem criou deixou de compartilhar, ou o link está errado.'); } const first = !D; D = s.data(); render(); if (first && D.modo === 'edit') { nome ? entrar() : ask(() => { entrar(); render(); }); } }, () => msg('⚠️', 'Não foi possível abrir', 'Verifique sua internet e o link.'));
+  const onDoc = s => {
+    if (!s.exists) { D = null; return msg('🚫', 'Lista indisponível', 'Quem criou deixou de compartilhar, ou o link está errado.'); }
+    const nd = s.data(), first = !D; if (!first && JSON.stringify(nd) === JSON.stringify(D)) return;
+    const a = document.activeElement; if (!first && a && /INPUT|TEXTAREA/.test(a.tagName) && a.value && !a.closest('.kov')) return;
+    D = nd; render(); if (first && D.modo === 'edit') { nome ? entrar() : ask(() => { entrar(); render(); }); }
+  };
+  ref.onSnapshot(onDoc, () => msg('⚠️', 'Não foi possível abrir', 'Verifique sua internet e o link.'));
+  /* atualização automática invisível (reforço do tempo real): a cada 5 s com a página aberta */
+  const poll = () => { if (document.visibilityState === 'visible' && D) ref.get({ source: 'server' }).then(onDoc).catch(() => { }); };
+  setInterval(poll, 5000); document.addEventListener('visibilitychange', poll);
   app.addEventListener('click', e => {
     if (e.target.closest('#who')) return ask(() => { entrar(); render(); });
     const b = e.target.closest('[data-a]'); if (!b || !D || D.modo !== 'edit') return; const id = b.closest('.it').dataset.id, a = b.dataset.a;
