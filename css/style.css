@@ -619,4 +619,4 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(34,224,90,.16)
 
 /* v65 atalhos da inicio: 2 blocos de 3 */
 .hm-tiles,.hm-tiles{grid-template-columns:repeat(3,1fr)!important}
-@media(min-width:900px){.hm-tiles{max-width:560px}}
+@media(min-width:900px){.hm-tiles{grid-template-columns:repeat(6,1fr)!important;gap:14px}.hm-tile{min-height:96px}}
