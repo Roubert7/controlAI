@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<meta name="robots" content="noindex">
+<title>Lista compartilhada · Controlei7</title>
+<link rel="icon" href="assets/icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:#eef5f0;color:#17201a;-webkit-tap-highlight-color:transparent}
+.top{background:linear-gradient(100deg,#0f3d22,#15803d 70%,#22c55e);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.lg{width:44px;height:44px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}.lg img{width:34px;height:34px;object-fit:contain}
+.top b{font-size:17px;display:block}.top small{color:#d6f5e1}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#fff;border:1px solid #d7e5db;border-radius:18px;padding:16px;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 2px}.sub{color:#5b6b60;font-size:13px}
+.bar{height:8px;background:#e3efe7;border-radius:8px;overflow:hidden;margin:12px 0 4px}.bar i{display:block;height:100%;background:#22c55e;border-radius:8px;transition:width .4s}
+.who{display:inline-flex;gap:6px;align-items:center;background:#e9f6ee;border:1px solid #bfdcc9;border-radius:999px;padding:5px 12px;font-size:13px;margin-top:8px;cursor:pointer}
+.it{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid #e8f0ea}.it:last-child{border-bottom:0}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid #b8c9bd;background:#fff;flex:none;display:grid;place-items:center;padding:0;cursor:pointer;transition:all .25s}.ck svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s}
+.it.done .ck{background:#22c55e;border-color:#22c55e}.it.done .ck svg{stroke-dashoffset:0}.it.done .t{text-decoration:line-through;color:#8a998f}
+.t{flex:1;font-size:16px;line-height:1.35;word-break:break-word}.by{font-size:11px;color:#8a998f}
+.st{font-size:12px;border:0;border-radius:8px;padding:3px 8px;background:#eef2ef;color:#425249;cursor:pointer;font:inherit;font-size:12px}.st.andamento{background:#fef3c7;color:#92400e}.st.parado{background:#fee2e2;color:#991b1b}
+.x{background:none;border:0;color:#9aa89f;font-size:16px;cursor:pointer;padding:4px 6px}
+form{display:flex;gap:8px;margin-top:12px}input{flex:1;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #cfe0d4;border-radius:12px;background:#f7fbf8;min-width:0}
+button.b{font:inherit;font-weight:700;border:0;border-radius:12px;background:#16a34a;color:#fff;padding:0 18px;cursor:pointer}button.b:active{transform:scale(.97)}
+.ro{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:8px 12px;font-size:13px;margin-top:10px}
+.live{font-size:12px;color:#5b6b60;text-align:center;margin:-4px 0 14px}
+.ad{background:linear-gradient(135deg,#0f3d22,#15803d);color:#fff;border:0}.ad .lg{width:54px;height:54px}.ad h2{margin:0;font-size:18px}.ad p{margin:6px 0 10px;color:#d6f5e1;font-size:14px;line-height:1.5}
+.ad ul{margin:0 0 14px;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}.ad li{background:rgba(255,255,255,.12);border-radius:10px;padding:7px 9px}
+.cta{display:block;text-align:center;background:#fff;color:#14532d;font-weight:800;text-decoration:none;border-radius:14px;padding:14px;font-size:16px}
+.free{text-align:center;font-size:12px;color:#bde9cb;margin-top:8px}
+.msg{text-align:center;padding:40px 16px}.msg .e{font-size:48px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;z-index:9}.ov .card{max-width:380px;width:100%;margin:0}
+.kb{display:flex;align-items:stretch;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;min-height:calc(100dvh - 300px)}.kc{flex:0 0 82%;max-width:320px;min-height:420px;scroll-snap-align:start;border-radius:14px;padding:8px;background:rgba(168,85,247,.12)}
+.kc.c1{background:rgba(234,179,8,.14)}.kc.c2{background:rgba(34,197,94,.14)}.kc.c3{background:rgba(59,130,246,.12)}.kc.c4{background:rgba(236,72,153,.12)}.kc.c5{background:rgba(249,115,22,.12)}
+.kc h3{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}.kc h3 span{color:#6b7a70;font-weight:400}
+.cd{background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer;font-size:15px}.cd.done{opacity:.6;text-decoration:line-through}
+.cd .cv{height:26px;border-radius:8px 8px 0 0;margin:-9px -10px 8px}.cd .lb{display:flex;gap:4px;margin-bottom:5px}.cd .lb i{width:30px;height:7px;border-radius:4px}.cd .mt{font-size:12px;color:#6b7a70;margin-top:5px}
+.ka{width:100%;text-align:left;background:rgba(255,255,255,.55);border:0;border-radius:10px;padding:9px;font:inherit;font-size:14px;color:#41524a;cursor:pointer}
+.ov .card{max-height:88vh;overflow:auto}.sec{font-size:12px;color:#6b7a70;margin:12px 0 4px;font-weight:700}.ci{display:flex;gap:8px;align-items:center;padding:5px 0}.cm{background:#f3f8f5;border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:14px}.cm small{color:#8a998f;display:block}
+select,textarea{font:inherit;font-size:15px;padding:9px;border:1px solid #cfe0d4;border-radius:10px;background:#f7fbf8;width:100%}
+.ft{text-align:center;color:#7a8a7f;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top"><div class="lg"><img src="assets/icon.png" alt=""></div><div><b>Controlei7</b><small>Lista compartilhada com você</small></div></div>
+<div class="wrap" id="app"><div class="msg"><div class="e">⏳</div><p>Abrindo a lista…</p></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/fbconfig.js"></script>
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CATS = { mercado: '🛒', feira: '🥬', acougue: '🥩', festa: '🎉', compras: '🛍️', tarefas: '✅', outros: '📝' };
+const ST = { novo: 'A fazer', andamento: 'Em andamento', parado: 'Parado', feito: 'Feito' }, NEXT = { novo: 'andamento', andamento: 'parado', parado: 'novo' };
+const key = location.hash.slice(1).trim();
+const app = $('#app'); let D = null, nome = localStorage.getItem('c7_guest') || '';
+const AD = `<div class="card ad"><div style="display:flex;gap:14px;align-items:center"><div class="lg"><img src="assets/icon.png" alt=""></div><div><h2>Controlei7</h2><small style="color:#bde9cb">Seu controle financeiro, grátis</small></div></div>
+<p>Gostou de colaborar? Organize também o seu dinheiro, baixe o app. É gratuito 😉<br><b>Algumas das funções do app para facilitar sua vida financeira:</b></p>
+<ul><li>📷 Lançar gastos por foto</li><li>✨ IA que categoriza</li><li>🎯 Planejamento e metas</li><li>📑 Ajuda com o Imposto de Renda</li><li>📝 Notas e Kanban</li><li>📬 Resumo mensal</li></ul>
+<a class="cta" href="index.html">Criar minha conta grátis</a><div class="free">Sem cartão. Leva menos de 1 minuto.</div></div>`;
+function msg(e, t, p) { app.innerHTML = `<div class="msg"><div class="e">${e}</div><h1>${t}</h1><p class="sub">${p}</p></div>${AD}`; }
+function render() {
+  if (!D) return; if (D.tipo === 'kanban') return renderK(); document.querySelector('.wrap').style.maxWidth = ''; const it = D.itens || [], n = it.length, f = it.filter(i => i.st === 'feito').length, edit = D.modo === 'edit';
+  document.title = D.titulo + ' · Controlei7';
+  app.innerHTML = `<div class="card"><h1>${CATS[D.cat] || '📝'} ${esc(D.titulo)}</h1><div class="sub">${f} de ${n} feitos</div><div class="bar"><i style="width:${n ? f / n * 100 : 0}%"></i></div>
+  ${nome ? `<span class="who" id="who">👤 ${esc(nome)} ✎</span>` : ''}${edit ? '' : '<div class="ro">👁️ Você pode só ver esta lista. Quem a criou não liberou edição.</div>'}
+  <div style="margin-top:6px">${it.map(i => `<div class="it ${i.st === 'feito' ? 'done' : ''}" data-id="${esc(i.id)}"><button class="ck" ${edit ? '' : 'disabled'} data-a="tog" aria-label="Marcar"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <div class="t">${esc(i.txt)}${i.by ? `<div class="by">${esc(i.by)}</div>` : ''}</div>${i.st !== 'novo' && i.st !== 'feito' ? `<button class="st ${i.st}" ${edit ? 'data-a="st"' : 'disabled'}>${ST[i.st]}</button>` : ''}${edit ? '<button class="x" data-a="del" aria-label="Remover">🗑</button>' : ''}</div>`).join('') || '<p class="sub" style="padding:14px 0">Lista vazia.</p>'}</div>
+  ${edit ? '<form id="add"><input placeholder="Adicionar item" maxlength="120" autocomplete="off"><button class="b">Adicionar</button></form>' : ''}</div>
+  <div class="live">🔄 Atualiza sozinho quando alguém muda algo</div>${AD}<div class="ft">Controlei7 · Gestão Inteligente</div>`;
+}
+function ask(cb) {
+  const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div class="card"><h1 style="font-size:18px">Qual é o seu nome?</h1><p class="sub">Para os outros verem quem marcou cada item.</p><form id="nf"><input id="nn" maxlength="24" placeholder="Seu nome" value="${esc(nome)}"><button class="b">Entrar</button></form></div>`;
+  document.body.appendChild(o); $('#nn').focus();
+  $('#nf').onsubmit = e => { e.preventDefault(); const v = $('#nn').value.trim(); if (!v) return; nome = v; localStorage.setItem('c7_guest', v); o.remove(); cb && cb(); };
+}
+
+let OPEN = null;
+function renderK() {
+  document.querySelector('.wrap').style.maxWidth = '1000px';
+  const B = D.itens || { cols: [], cards: [] }, edit = D.modo === 'edit', y = document.querySelector('.kb'), sx = y ? y.scrollLeft : 0;
+  document.title = D.titulo + ' · Controlei7';
+  const n = B.cards.length, f = B.cards.filter(c => c.done).length;
+  app.innerHTML = `<div class="card"><h1>🗂️ ${esc(D.titulo)}</h1><div class="sub">${n} cartões · ${f} concluídos</div>
+  ${nome ? `<span class="who" id="who">👤 ${esc(nome)} ✎</span>` : ''}${edit ? '' : '<div class="ro">👁️ Você pode só ver este quadro.</div>'}</div>
+  <div class="kb">${B.cols.map((col, ix) => { const cs = B.cards.filter(c => c.col === col.id); return `<div class="kc c${ix % 6}" data-col="${esc(col.id)}"><h3>${esc(col.nome)}<span>${cs.length}</span></h3>
+    ${cs.map(c => { const ch = (c.chk || []).length, cd = (c.chk || []).filter(x => x.d).length; return `<div class="cd ${c.done ? 'done' : ''}" data-id="${esc(c.id)}">${c.cor ? `<div class="cv" style="background:${esc(c.cor)}"></div>` : ''}${(c.labels || []).length ? `<div class="lb">${c.labels.map(l => `<i style="background:${esc(l)}"></i>`).join('')}</div>` : ''}${esc(c.t)}<div class="mt">${c.fim ? '🕒 ' + esc(c.fim.split('-').reverse().slice(0, 2).join('/')) + ' ' : ''}${ch ? '☑ ' + cd + '/' + ch + ' ' : ''}${(c.com || []).length ? '💬 ' + c.com.length : ''}${c.desc ? ' ≡' : ''}</div></div>`; }).join('')}
+    ${edit ? `<button class="ka" data-ka="${esc(col.id)}">＋ Adicionar cartão</button>` : ''}</div>`; }).join('')}</div>
+  <div class="live">🔄 Atualiza sozinho quando alguém muda algo</div>${AD}<div class="ft">Controlei7 · Gestão Inteligente</div>`;
+  const nk = document.querySelector('.kb'); if (nk) nk.scrollLeft = sx;
+  if (OPEN && document.querySelector('.ov.kov')) cardModal(OPEN, true);
+}
+const mutK = fn => db.runTransaction(async t => { const r = await t.get(ref); if (!r.exists || r.data().modo !== 'edit') throw new Error('x'); const B = r.data().itens; fn(B); t.update(ref, { itens: B, upd: Date.now(), by: 'guest' }); }).catch(() => alert('Não foi possível salvar. Verifique a internet.'));
+const rid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function cardModal(id, keep) {
+  const B = D.itens, c = B.cards.find(x => x.id === id), edit = D.modo === 'edit'; if (!c) { OPEN = null; document.querySelector('.ov.kov') && document.querySelector('.ov.kov').remove(); return; }
+  OPEN = id; let o = document.querySelector('.ov.kov'); const had = !!o; if (!o) { o = document.createElement('div'); o.className = 'ov kov'; document.body.appendChild(o); }
+  const keepTop = had ? o.firstChild.scrollTop : 0;
+  o.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><h1 style="font-size:18px">${esc(c.t)}</h1><button class="x" data-z="close" style="font-size:22px">×</button></div>
+  <div class="sub">na lista</div><select id="kcCol" ${edit ? '' : 'disabled'}>${B.cols.map(x => `<option value="${esc(x.id)}" ${x.id === c.col ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>
+  ${edit ? `<div class="sec">TÍTULO</div><input id="kcT" value="${esc(c.t)}" maxlength="140">` : ''}
+  <div class="sec">DESCRIÇÃO</div>${edit ? `<textarea id="kcD" rows="3" placeholder="Adicionar descrição">${esc(c.desc || '')}</textarea>` : `<div>${esc(c.desc || '—')}</div>`}
+  <div class="sec">CHECKLIST</div>${(c.chk || []).map(q => `<div class="ci"><button class="ck" style="width:22px;height:22px;${q.d ? 'background:#22c55e;border-color:#22c55e' : ''}" ${edit ? `data-z="q" data-q="${esc(q.id)}"` : 'disabled'}><svg viewBox="0 0 24 24" style="stroke-dashoffset:${q.d ? 0 : 24}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span style="${q.d ? 'text-decoration:line-through;color:#8a998f' : ''}">${esc(q.t)}</span></div>`).join('') || '<div class="sub">—</div>'}
+  ${edit ? '<form data-z="fq" style="margin-top:6px"><input placeholder="Novo item do checklist"><button class="b">＋</button></form>' : ''}
+  <div class="sec">COMENTÁRIOS</div>${(c.com || []).map(m => `<div class="cm">${esc(m.t)}<small>${esc(m.at || '')}</small></div>`).join('') || '<div class="sub">—</div>'}
+  ${edit ? '<form data-z="fc" style="margin-top:6px"><input placeholder="Escrever comentário"><button class="b">Enviar</button></form>' : ''}
+  <div style="display:flex;gap:8px;margin-top:14px">${edit ? `<button class="b" data-z="done" style="flex:1;background:${c.done ? '#64748b' : '#16a34a'}">${c.done ? 'Reabrir' : '✓ Marcar concluído'}</button><button class="b" data-z="del" style="background:#dc2626;padding:12px">🗑</button>` : ''}</div></div>`;
+  o.firstChild.scrollTop = keepTop;
+}
+function kclick(e) {
+  const z = e.target.closest('[data-z]'), ka = e.target.closest('[data-ka]'), cd = e.target.closest('.cd');
+  if (ka) { if (!nome) return ask(() => ka.click()); const t = prompt('Título do cartão'); if (t && t.trim()) mutK(B => B.cards.push({ id: rid(), col: ka.dataset.ka, t: t.trim().slice(0, 140), cri: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), por: nome })); return; }
+  if (cd && !z) return cardModal(cd.dataset.id);
+  if (!z) return; const a = z.dataset.z, id = OPEN;
+  if (a === 'close') { OPEN = null; document.querySelector('.ov.kov').remove(); return; }
+  if (!nome && D.modo === 'edit') return ask(() => z.click());
+  if (a === 'q') mutK(B => { const c = B.cards.find(x => x.id === id), q = (c.chk || []).find(x => x.id === z.dataset.q); if (q) q.d = !q.d; });
+  else if (a === 'done') mutK(B => { const c = B.cards.find(x => x.id === id); c.done = !c.done; });
+  else if (a === 'del') { if (confirm('Excluir este cartão?')) { OPEN = null; document.querySelector('.ov.kov').remove(); mutK(B => { B.cards = B.cards.filter(x => x.id !== id); }); } }
+}
+document.addEventListener('click', e => { if (D && D.tipo === 'kanban') kclick(e); });
+document.addEventListener('change', e => { if (e.target.id === 'kcCol' && OPEN) { const v = e.target.value; mutK(B => { const c = B.cards.find(x => x.id === OPEN); if (c) c.col = v; }); } });
+document.addEventListener('focusout', e => { if (!OPEN || !D || D.modo !== 'edit') return; const id = OPEN, v = e.target.value; if (e.target.id === 'kcT' && v.trim() && v.trim() !== (D.itens.cards.find(x => x.id === id) || {}).t) mutK(B => { const c = B.cards.find(x => x.id === id); if (c) c.t = v.trim().slice(0, 140); }); if (e.target.id === 'kcD' && v !== ((D.itens.cards.find(x => x.id === id) || {}).desc || '')) mutK(B => { const c = B.cards.find(x => x.id === id); if (c) c.desc = v.slice(0, 2000); }); });
+document.addEventListener('submit', e => { const f = e.target.closest('[data-z]'); if (!f || !OPEN) return; e.preventDefault(); const v = f.querySelector('input').value.trim(), id = OPEN; if (!v) return; if (!nome) return ask(() => { }); f.querySelector('input').value = '';
+  mutK(B => { const c = B.cards.find(x => x.id === id); if (!c) return; if (f.dataset.z === 'fq') (c.chk = c.chk || []).push({ id: rid(), t: v.slice(0, 120), d: false }); else (c.com = c.com || []).push({ t: v.slice(0, 500), at: nome + ' · ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) }); }); });
+let db, ref;
+const mut = fn => db.runTransaction(async t => { const r = await t.get(ref); if (!r.exists || r.data().modo !== 'edit') throw new Error('sem permissão'); const itens = fn((r.data().itens || []).slice()); t.update(ref, { itens, upd: Date.now(), by: 'guest' }); }).catch(() => alert('Não foi possível salvar. Verifique a internet.'));
+function entrar() { ref.update(new firebase.firestore.FieldPath('membros', nome), Date.now()).catch(() => { }); }
+function start() {
+  if (!key || key.length < 16) return msg('🔗', 'Link incompleto', 'Peça para quem compartilhou enviar o link de novo.');
+  try { firebase.initializeApp(FB_CONFIG); db = firebase.firestore(); ref = db.collection('shares').doc(key); } catch (e) { return msg('⚠️', 'Não foi possível abrir', 'Tente novamente em instantes.'); }
+  ref.onSnapshot(s => { if (!s.exists) { D = null; return msg('🚫', 'Lista indisponível', 'Quem criou deixou de compartilhar, ou o link está errado.'); } const first = !D; D = s.data(); render(); if (first && D.modo === 'edit') { nome ? entrar() : ask(() => { entrar(); render(); }); } }, () => msg('⚠️', 'Não foi possível abrir', 'Verifique sua internet e o link.'));
+  app.addEventListener('click', e => {
+    if (e.target.closest('#who')) return ask(() => { entrar(); render(); });
+    const b = e.target.closest('[data-a]'); if (!b || !D || D.modo !== 'edit') return; const id = b.closest('.it').dataset.id, a = b.dataset.a;
+    if (!nome) return ask(() => b.click());
+    if (a === 'tog') mut(L => L.map(i => i.id === id ? { ...i, st: i.st === 'feito' ? 'novo' : 'feito', by: nome } : i));
+    else if (a === 'st') mut(L => L.map(i => i.id === id ? { ...i, st: NEXT[i.st] || 'novo', by: nome } : i));
+    else if (a === 'del' && confirm('Remover este item?')) mut(L => L.filter(i => i.id !== id));
+  });
+  app.addEventListener('submit', e => { const f = e.target.closest('#add'); if (!f) return; e.preventDefault(); const v = f.querySelector('input').value.trim(); if (!v) return; if (!nome) return ask(() => { f.querySelector('input').value = v; f.requestSubmit(); }); f.querySelector('input').value = ''; mut(L => [...L, { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), txt: v, st: 'novo', by: nome }]); });
+}
+start();
+</script>
+</body>
+</html>
