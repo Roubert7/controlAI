@@ -25,7 +25,7 @@ function shListen() {
       const d = s.data(), mine = d.by === SH_DEV; cur.share.n = Object.keys(d.membros || {}).length;
       if (!mine && JSON.stringify(shItens(cur)) !== JSON.stringify(d.itens || [])) {
         cur.itens = (d.itens || []).map(i => ({ id: i.id, txt: i.txt, st: i.st || 'novo', by: i.by || '' })); _notasSave();
-        if (S.route === 'notas' && !document.querySelector('#modalRoot .ov') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render();
+        if (S.route === 'notas' && !document.querySelector('#modalRoot .ov') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.value)) render();
       }
     }, () => { });
   });
@@ -84,7 +84,7 @@ function kbListen() {
         const old = {}; cur.cards.forEach(c => old[c.id] = c);
         cur.cols = d.itens.cols; cur.cards = d.itens.cards.map(c => { const o = old[c.id]; return o ? { ...c, ...(o.capaImg ? { capaImg: o.capaImg } : {}), ...(o.anx ? { anx: o.anx } : {}) } : c; });
         Store.set('kanban', S.kanban);
-        if (S.route === 'notas' && !document.querySelector('#modalRoot .ov') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render();
+        if (S.route === 'notas' && !document.querySelector('#modalRoot .ov') && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.value)) render();
       }
     }, () => { });
   });
@@ -123,3 +123,6 @@ function kbShareModal(B) {
   $('#shStop').onclick = async () => { if (!confirm('Parar de compartilhar? O link deixa de funcionar para todos.')) return; try { await shRef(s.key).delete(); } catch (e) { } if (SH.unsub[s.key]) { SH.unsub[s.key](); delete SH.unsub[s.key]; } delete B.share; Store.set('kanban', S.kanban); closeModal(); render(); toast('Compartilhamento encerrado'); };
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-kc="bshare"]'); if (b) kbShareModal(kbB()); });
+
+/* garante que as escutas ao vivo existam mesmo se o login terminar depois de abrir a tela, e ressincroniza ao voltar para a aba */
+setInterval(() => { try { shListen(); kbListen(); } catch (e) { } }, 4000);

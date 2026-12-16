@@ -567,7 +567,7 @@ function bind() {
 function toggleQuick(force) {
   const open = typeof force === 'boolean' ? force : !document.body.classList.contains('qopen');
   document.body.classList.toggle('qopen', open);
-  $('#fabImp').textContent = open ? '✕' : '✨';
+  const fab = $('#fabImp'); if (fab) fab.textContent = open ? '✕' : '✨';
   if (open && !$('#quick')) {
     document.body.insertAdjacentHTML('beforeend', '<div class="qscrim" id="qscrim"></div><div class="quick" id="quick"><button data-q="novo"><span>＋</span>Novo lançamento<small>Digitar um gasto ou receita</small></button><button data-q="imp"><span>✨</span>Importar com IA<small>Fatura ou extrato</small></button><button data-q="foto"><span>📷</span>Foto do comprovante<small>A IA lê e lança</small></button></div>');
     $('#qscrim').onclick = () => toggleQuick(false);

@@ -112,7 +112,7 @@ function tourGo(name, from) {
   tourShow(from);
 }
 function tourEnd(silent) {
-  if (!TOUR) return; removeEventListener('resize', tourPlace); TOUR.root.remove(); TOUR = null; if (!silent) { Store.set(TOUR_KEY(TOUR.name), { done: new Date().toISOString().slice(0, 10) }); }
+  if (!TOUR) return; const nm = TOUR.name; removeEventListener('resize', tourPlace); TOUR.root.remove(); TOUR = null; if (!silent) { Store.set(TOUR_KEY(nm), { done: new Date().toISOString().slice(0, 10) }); }
 }
 function tourShow(i) {
   const ST = TOUR.steps, st = ST[i]; if (!st) return tourEnd(); TOUR.i = i; if (st.pre && !st._ran) { st.pre(); st._ran = 1; setTimeout(() => tourShow(i), 450); return; }

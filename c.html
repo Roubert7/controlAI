@@ -33,14 +33,35 @@ button.b{font:inherit;font-weight:700;border:0;border-radius:12px;background:#16
 .free{text-align:center;font-size:12px;color:#bde9cb;margin-top:8px}
 .msg{text-align:center;padding:40px 16px}.msg .e{font-size:48px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;z-index:9}.ov .card{max-width:380px;width:100%;margin:0}
-.kb{display:flex;align-items:stretch;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;min-height:calc(100dvh - 300px)}.kc{flex:0 0 82%;max-width:320px;min-height:420px;scroll-snap-align:start;border-radius:14px;padding:8px;background:rgba(168,85,247,.12)}
-.kc.c1{background:rgba(234,179,8,.14)}.kc.c2{background:rgba(34,197,94,.14)}.kc.c3{background:rgba(59,130,246,.12)}.kc.c4{background:rgba(236,72,153,.12)}.kc.c5{background:rgba(249,115,22,.12)}
-.kc h3{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}.kc h3 span{color:#6b7a70;font-weight:400}
-.cd{background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer;font-size:15px}.cd.done{opacity:.6;text-decoration:line-through}
-.cd .cv{height:26px;border-radius:8px 8px 0 0;margin:-9px -10px 8px}.cd .lb{display:flex;gap:4px;margin-bottom:5px}.cd .lb i{width:30px;height:7px;border-radius:4px}.cd .mt{font-size:12px;color:#6b7a70;margin-top:5px}
-.ka{width:100%;text-align:left;background:rgba(255,255,255,.55);border:0;border-radius:10px;padding:9px;font:inherit;font-size:14px;color:#41524a;cursor:pointer}
-.ov .card{max-height:88vh;overflow:auto}.sec{font-size:12px;color:#6b7a70;margin:12px 0 4px;font-weight:700}.ci{display:flex;gap:8px;align-items:center;padding:5px 0}.cm{background:#f3f8f5;border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:14px}.cm small{color:#8a998f;display:block}
-select,textarea{font:inherit;font-size:15px;padding:9px;border:1px solid #cfe0d4;border-radius:10px;background:#f7fbf8;width:100%}
+:root{--panel:#fff;--panel2:#eaf1ea;--line:#d6e0d7;--mut:#5b6e61;--green:#12a84a;--tx:#14201a}
+.tc0{--tc:168,85,247}.tc1{--tc:234,179,8}.tc2{--tc:34,197,94}.tc3{--tc:59,130,246}.tc4{--tc:236,72,153}.tc5{--tc:249,115,22}
+.kb{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;align-items:stretch;min-height:calc(100dvh - 290px);-webkit-overflow-scrolling:touch}
+.kcol{flex:0 0 320px;max-width:calc(100vw - 44px);scroll-snap-align:start;border-radius:16px;padding:10px;display:flex;flex-direction:column;background:rgba(var(--tc),.12);border:1px solid rgba(var(--tc),.38);min-height:420px}
+.kh{display:flex;align-items:center;gap:8px;padding:6px 8px 10px;font-size:15px;border-bottom:3px solid rgba(var(--tc),.55);margin:0 -2px 8px;border-radius:6px 6px 0 0}.kh b{flex:1}.kh span{background:rgba(var(--tc),.28);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--mut)}
+.kbody{display:flex;flex-direction:column;gap:8px;flex:1;min-height:40px;padding:2px}
+.kadd0{background:none;border:0;color:inherit;opacity:.85;font:inherit;font-weight:700;text-align:left;padding:12px 8px 6px;cursor:pointer;border-radius:10px}.kadd0:hover{background:rgba(var(--tc),.2)}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18);cursor:pointer}
+.tcov{height:92px}.tin{padding:10px 12px}.trow{display:flex;gap:10px;align-items:flex-start}.ntt{flex:1;font-size:15px;line-height:1.35;padding-top:1px;word-break:break-word}
+.tcard.done .ntt{text-decoration:line-through;color:var(--mut)}
+.tlabs{display:flex;gap:4px;margin:0 0 7px}.tlabs i{width:38px;height:8px;border-radius:5px;display:block}
+.tbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 34px}.tb{font-size:12px;color:var(--mut);background:var(--panel2);border-radius:7px;padding:2px 7px}.tb.ok{background:rgba(34,197,94,.2);color:var(--green)}.tb.late{background:#ef4444;color:#fff}.tb.soon{background:#eab308;color:#222}
+.kck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none;display:grid;place-items:center;padding:0;cursor:pointer;margin-top:1px;transition:all .25s}.kck svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s}
+.kck.on{background:var(--green);border-color:var(--green)}.kck.on svg{stroke-dashoffset:0}.kck:disabled{cursor:default}
+.ov .modal{background:#fff;border:1px solid var(--line);border-radius:18px;width:100%;max-width:420px;max-height:92dvh;overflow:auto;padding:20px;animation:mdIn .3s cubic-bezier(.34,1.45,.5,1) both}
+@keyframes mdIn{from{opacity:0;transform:translateY(18px) scale(.95)}}@keyframes sheetIn{from{transform:translateY(100%)}}
+.modal.kcm{max-width:640px;padding:0 0 20px}.modal h3{margin:0 0 10px;font-size:18px}.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:10px;padding:9px 14px;cursor:pointer}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.modal textarea.inp,.modal input.inp,.modal select.inp{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f2f6f2;color:var(--tx)}
+.kct{display:flex;justify-content:space-between;padding:10px 12px;position:sticky;top:0;background:#fff;z-index:2}.nbt{background:none;border:0;color:var(--mut);cursor:pointer;font-size:17px;padding:7px;border-radius:9px}
+.kcv{height:150px}.kctit{display:flex;gap:12px;align-items:flex-start;padding:14px 16px 6px}.kctit textarea{font:inherit;font-size:20px;font-weight:700;border:0!important;background:transparent!important;resize:none;padding:0!important;overflow:hidden;width:100%;color:var(--tx)}.kctit .kck{width:30px;height:30px;margin-top:2px}.kctit .kck svg{width:18px;height:18px}
+.kcmv{display:flex;align-items:center;gap:10px;padding:4px 16px 10px;border-bottom:1px solid var(--line);color:var(--mut)}.kcmv select{flex:1}
+.kcs{padding:14px 16px 4px;border-bottom:1px solid var(--line)}.kcl{font-weight:700;margin:0 0 8px;display:flex;gap:8px;align-items:center}.kcl small{color:var(--mut);font-weight:400}
+.kclab{display:flex;flex-wrap:wrap;gap:8px}.kclab button{border:2px solid transparent;border-radius:9px;color:#fff;font:inherit;font-weight:700;font-size:13px;padding:6px 12px;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.4)}.kclab button.on{border-color:var(--tx)}.kclab button:disabled{opacity:.7}
+.kclab.cov button{width:38px;height:30px;padding:0}.kclab .rmc{width:auto!important;background:var(--panel2)!important;color:var(--tx)!important;text-shadow:none!important;padding:0 12px!important}
+.kfr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kfr label{font-size:11px;color:var(--mut);text-transform:uppercase;display:block;margin-bottom:3px}
+.kbar{height:9px;background:#e3ebe4;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin-bottom:6px}.kbar i{display:block;height:100%;background:var(--green)}
+.kchk>div{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.kchk>div span{flex:1}.kchk>div.d span{text-decoration:line-through;color:var(--mut)}.kchk .kck{width:22px;height:22px}
+.kcf{display:flex;gap:8px;margin:8px 0 10px}.kcf .inp{flex:1}.kcom>div{padding:8px 10px;background:var(--panel2);border-radius:10px;margin-bottom:6px}.kcom b{display:block;font-weight:500}.kcom small{color:var(--mut)}.kcom{padding-bottom:10px}
+@media(max-width:720px){.ov:has(.kcm){padding:0;place-items:stretch}.modal.kcm{max-width:100%;max-height:100%;height:100%;border-radius:0;border:0}.ov:has(.kadd){place-items:end center;padding:0}.ov .modal.kadd{max-width:100%;border-radius:22px 22px 0 0;animation:sheetIn .4s cubic-bezier(.22,.9,.28,1) both}}
 .ft{text-align:center;color:#7a8a7f;font-size:12px}
 </style>
 </head>
@@ -78,53 +99,77 @@ function ask(cb) {
 }
 
 let OPEN = null;
+const KB_LAB = [['#22c55e', 'Verde'], ['#eab308', 'Amarelo'], ['#f97316', 'Laranja'], ['#ef4444', 'Vermelho'], ['#a855f7', 'Roxo'], ['#3b82f6', 'Azul']];
+const KB_COV = [...KB_LAB.map(x => x[0]), '#334155', '#ec4899'];
+const SVGK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const agora = () => new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+const fd = s => s ? s.split('-').reverse().slice(0, 2).join('/') : '';
+function due(c) { if (!c.fim) return ''; const hoje = new Date().toISOString().slice(0, 10), d = Math.round((new Date(c.fim + 'T00:00') - new Date(hoje + 'T00:00')) / 864e5), cl = c.done ? 'ok' : d < 0 ? 'late' : d <= 1 ? 'soon' : ''; return `<span class="tb ${cl}">🕒 ${fd(c.fim)}</span>`; }
 function renderK() {
-  document.querySelector('.wrap').style.maxWidth = '1000px';
+  document.querySelector('.wrap').style.maxWidth = '1100px';
   const B = D.itens || { cols: [], cards: [] }, edit = D.modo === 'edit', y = document.querySelector('.kb'), sx = y ? y.scrollLeft : 0;
   document.title = D.titulo + ' · Controlei7';
   const n = B.cards.length, f = B.cards.filter(c => c.done).length;
   app.innerHTML = `<div class="card"><h1>🗂️ ${esc(D.titulo)}</h1><div class="sub">${n} cartões · ${f} concluídos</div>
   ${nome ? `<span class="who" id="who">👤 ${esc(nome)} ✎</span>` : ''}${edit ? '' : '<div class="ro">👁️ Você pode só ver este quadro.</div>'}</div>
-  <div class="kb">${B.cols.map((col, ix) => { const cs = B.cards.filter(c => c.col === col.id); return `<div class="kc c${ix % 6}" data-col="${esc(col.id)}"><h3>${esc(col.nome)}<span>${cs.length}</span></h3>
-    ${cs.map(c => { const ch = (c.chk || []).length, cd = (c.chk || []).filter(x => x.d).length; return `<div class="cd ${c.done ? 'done' : ''}" data-id="${esc(c.id)}">${c.cor ? `<div class="cv" style="background:${esc(c.cor)}"></div>` : ''}${(c.labels || []).length ? `<div class="lb">${c.labels.map(l => `<i style="background:${esc(l)}"></i>`).join('')}</div>` : ''}${esc(c.t)}<div class="mt">${c.fim ? '🕒 ' + esc(c.fim.split('-').reverse().slice(0, 2).join('/')) + ' ' : ''}${ch ? '☑ ' + cd + '/' + ch + ' ' : ''}${(c.com || []).length ? '💬 ' + c.com.length : ''}${c.desc ? ' ≡' : ''}</div></div>`; }).join('')}
-    ${edit ? `<button class="ka" data-ka="${esc(col.id)}">＋ Adicionar cartão</button>` : ''}</div>`; }).join('')}</div>
+  <div class="kb">${B.cols.map((col, ix) => { const cs = B.cards.filter(c => c.col === col.id); return `<div class="kcol tc${ix % 6}" data-col="${esc(col.id)}"><div class="kh"><b>${esc(col.nome)}</b><span>${cs.length}</span></div><div class="kbody">
+    ${cs.map(c => { const ch = (c.chk || []).length, cd = (c.chk || []).filter(x => x.d).length, bd = [c.desc ? '<span class="tb">☰</span>' : '', due(c), ch ? `<span class="tb ${cd === ch ? 'ok' : ''}">☑ ${cd}/${ch}</span>` : '', (c.com || []).length ? `<span class="tb">💬 ${c.com.length}</span>` : ''].join('');
+      return `<div class="tcard ${c.done ? 'done' : ''}" data-id="${esc(c.id)}">${c.cor ? `<div class="tcov" style="background:${esc(c.cor)}"></div>` : ''}<div class="tin">${(c.labels || []).length ? `<div class="tlabs">${c.labels.map(l => `<i style="background:${esc(l)}"></i>`).join('')}</div>` : ''}<div class="trow"><button class="kck ${c.done ? 'on' : ''}" ${edit ? 'data-z="tog"' : 'disabled'} aria-label="Concluir">${SVGK}</button><span class="ntt">${esc(c.t)}</span></div>${bd.trim() ? `<div class="tbs">${bd}</div>` : ''}</div></div>`; }).join('')}
+    ${edit ? `<button class="kadd0" data-ka="${esc(col.id)}">＋ Adicionar cartão</button>` : ''}</div></div>`; }).join('')}</div>
   <div class="live">🔄 Atualiza sozinho quando alguém muda algo</div>${AD}<div class="ft">Controlei7 · Gestão Inteligente</div>`;
   const nk = document.querySelector('.kb'); if (nk) nk.scrollLeft = sx;
-  if (OPEN && document.querySelector('.ov.kov')) cardModal(OPEN, true);
+  const m = document.querySelector('.ov.kov'); if (OPEN && m) { const a = document.activeElement; if (!(a && m.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) cardModal(OPEN); }
 }
 const mutK = fn => db.runTransaction(async t => { const r = await t.get(ref); if (!r.exists || r.data().modo !== 'edit') throw new Error('x'); const B = r.data().itens; fn(B); t.update(ref, { itens: B, upd: Date.now(), by: 'guest' }); }).catch(() => alert('Não foi possível salvar. Verifique a internet.'));
 const rid = () => 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-function cardModal(id, keep) {
-  const B = D.itens, c = B.cards.find(x => x.id === id), edit = D.modo === 'edit'; if (!c) { OPEN = null; document.querySelector('.ov.kov') && document.querySelector('.ov.kov').remove(); return; }
-  OPEN = id; let o = document.querySelector('.ov.kov'); const had = !!o; if (!o) { o = document.createElement('div'); o.className = 'ov kov'; document.body.appendChild(o); }
-  const keepTop = had ? o.firstChild.scrollTop : 0;
-  o.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><h1 style="font-size:18px">${esc(c.t)}</h1><button class="x" data-z="close" style="font-size:22px">×</button></div>
-  <div class="sub">na lista</div><select id="kcCol" ${edit ? '' : 'disabled'}>${B.cols.map(x => `<option value="${esc(x.id)}" ${x.id === c.col ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>
-  ${edit ? `<div class="sec">TÍTULO</div><input id="kcT" value="${esc(c.t)}" maxlength="140">` : ''}
-  <div class="sec">DESCRIÇÃO</div>${edit ? `<textarea id="kcD" rows="3" placeholder="Adicionar descrição">${esc(c.desc || '')}</textarea>` : `<div>${esc(c.desc || '—')}</div>`}
-  <div class="sec">CHECKLIST</div>${(c.chk || []).map(q => `<div class="ci"><button class="ck" style="width:22px;height:22px;${q.d ? 'background:#22c55e;border-color:#22c55e' : ''}" ${edit ? `data-z="q" data-q="${esc(q.id)}"` : 'disabled'}><svg viewBox="0 0 24 24" style="stroke-dashoffset:${q.d ? 0 : 24}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span style="${q.d ? 'text-decoration:line-through;color:#8a998f' : ''}">${esc(q.t)}</span></div>`).join('') || '<div class="sub">—</div>'}
-  ${edit ? '<form data-z="fq" style="margin-top:6px"><input placeholder="Novo item do checklist"><button class="b">＋</button></form>' : ''}
-  <div class="sec">COMENTÁRIOS</div>${(c.com || []).map(m => `<div class="cm">${esc(m.t)}<small>${esc(m.at || '')}</small></div>`).join('') || '<div class="sub">—</div>'}
-  ${edit ? '<form data-z="fc" style="margin-top:6px"><input placeholder="Escrever comentário"><button class="b">Enviar</button></form>' : ''}
-  <div style="display:flex;gap:8px;margin-top:14px">${edit ? `<button class="b" data-z="done" style="flex:1;background:${c.done ? '#64748b' : '#16a34a'}">${c.done ? 'Reabrir' : '✓ Marcar concluído'}</button><button class="b" data-z="del" style="background:#dc2626;padding:12px">🗑</button>` : ''}</div></div>`;
-  o.firstChild.scrollTop = keepTop;
+const closeK = () => { OPEN = null; const o = document.querySelector('.ov.kov'); o && o.remove(); };
+function addModal(col) {
+  const o = document.createElement('div'); o.className = 'ov kov2'; o.innerHTML = `<div class="modal kadd"><h3>Novo cartão</h3><textarea class="inp" id="kaT" rows="2" maxlength="140" placeholder="Título do cartão"></textarea><div class="mact"><button class="btn" data-x="1">Cancelar</button><button class="btn primary" id="kaGo">Adicionar cartão</button></div></div>`;
+  document.body.appendChild(o); const t = o.querySelector('#kaT'); t.focus();
+  const go = () => { const v = t.value.trim(); if (!v) { t.focus(); return; } o.remove(); mutK(B => B.cards.push({ id: rid(), col, t: v.slice(0, 140), cri: agora(), por: nome })); };
+  o.querySelector('#kaGo').onclick = go; o.querySelector('[data-x]').onclick = () => o.remove(); o.onmousedown = e => { if (e.target === o) o.remove(); };
+  t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
+}
+function cardModal(id) {
+  const B = D.itens, c = B.cards.find(x => x.id === id), edit = D.modo === 'edit'; if (!c) return closeK();
+  OPEN = id; let o = document.querySelector('.ov.kov'); if (!o) { o = document.createElement('div'); o.className = 'ov kov'; document.body.appendChild(o); o.onmousedown = e => { if (e.target === o) closeK(); }; }
+  const sc = o.firstChild ? o.firstChild.scrollTop : 0, ch = c.chk || [], cd = ch.filter(x => x.d).length, dis = edit ? '' : 'disabled';
+  o.innerHTML = `<div class="modal kcm"><div class="kct"><button class="nbt" data-z="close" aria-label="Fechar">✕</button>${edit ? '<button class="nbt" data-z="del" aria-label="Excluir cartão">🗑</button>' : ''}</div>${c.cor ? `<div class="kcv" style="background:${esc(c.cor)}"></div>` : ''}
+  <div class="kctit"><button class="kck ${c.done ? 'on' : ''}" ${edit ? 'data-z="done"' : 'disabled'} aria-label="Concluir">${SVGK}</button><textarea id="kcT" rows="1" maxlength="140" ${edit ? '' : 'readonly'}>${esc(c.t)}</textarea></div>
+  <div class="kcmv"><span>Na lista</span><select class="inp" id="kcCol" ${dis}>${B.cols.map(x => `<option value="${esc(x.id)}" ${x.id === c.col ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
+  <div class="kcs"><div class="kcl">☰ Descrição</div><textarea class="inp" id="kcD" rows="3" placeholder="Adicionar descrição do cartão" ${edit ? '' : 'readonly'}>${esc(c.desc || '')}</textarea></div>
+  <div class="kcs"><div class="kcl">🏷️ Etiquetas</div><div class="kclab">${KB_LAB.map(([cor, n]) => { const on = (c.labels || []).includes(cor); return `<button ${edit ? `data-z="lab" data-v="${cor}"` : 'disabled'} class="${on ? 'on' : ''}" style="background:${cor}">${n}${on ? ' ✓' : ''}</button>`; }).join('')}</div></div>
+  <div class="kcs"><div class="kcl">🖼️ Capa</div><div class="kclab cov">${KB_COV.map(cor => `<button ${edit ? `data-z="cor" data-v="${cor}"` : 'disabled'} class="${c.cor === cor ? 'on' : ''}" style="background:${cor}" aria-label="Cor da capa"></button>`).join('')}${edit && c.cor ? '<button class="rmc" data-z="cor" data-v="">Remover capa</button>' : ''}</div></div>
+  <div class="kcs"><div class="kcl">🕒 Datas</div><div class="kfr"><div><label>Início</label><input class="inp" type="date" id="kcI" value="${esc(c.ini || '')}" ${dis}></div><div><label>Entrega</label><input class="inp" type="date" id="kcF" value="${esc(c.fim || '')}" ${dis}></div></div></div>
+  <div class="kcs"><div class="kcl">☑ Checklist ${ch.length ? `<small>${cd}/${ch.length}</small>` : ''}</div>${ch.length ? `<div class="kbar"><i style="width:${cd / ch.length * 100}%"></i></div>` : ''}
+    <div class="kchk">${ch.map(x => `<div class="${x.d ? 'd' : ''}"><button class="kck ${x.d ? 'on' : ''}" ${edit ? `data-z="q" data-q="${esc(x.id)}"` : 'disabled'} aria-label="Marcar">${SVGK}</button><span>${esc(x.t)}</span>${edit ? `<button class="nbt" data-z="xq" data-q="${esc(x.id)}" aria-label="Remover">✕</button>` : ''}</div>`).join('')}</div>
+    ${edit ? '<form class="kcf" data-z="fq"><input class="inp" placeholder="Adicionar item" maxlength="120"><button class="btn primary">＋</button></form>' : ''}</div>
+  <div class="kcs"><div class="kcl">📎 Anexos</div><div style="color:var(--mut);font-size:13px;margin-bottom:12px">Fotos e arquivos ficam só no app de quem criou o quadro.</div></div>
+  <div class="kcs" style="border:0"><div class="kcl">💬 Comentários e atividade</div>${edit ? '<form class="kcf" data-z="fc"><input class="inp" placeholder="Adicionar comentário" maxlength="300"><button class="btn primary">Enviar</button></form>' : ''}
+    <div class="kcom">${(c.com || []).slice().reverse().map(m => `<div><b>${esc(m.t)}</b><small>${esc(m.at || '')}</small></div>`).join('')}<div><small>Cartão criado em ${esc(c.cri || '—')}${c.por ? ' por ' + esc(c.por) : ''}</small></div></div></div></div>`;
+  const m = o.firstChild; m.scrollTop = sc; const t = o.querySelector('#kcT'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px';
 }
 function kclick(e) {
-  const z = e.target.closest('[data-z]'), ka = e.target.closest('[data-ka]'), cd = e.target.closest('.cd');
-  if (ka) { if (!nome) return ask(() => ka.click()); const t = prompt('Título do cartão'); if (t && t.trim()) mutK(B => B.cards.push({ id: rid(), col: ka.dataset.ka, t: t.trim().slice(0, 140), cri: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), por: nome })); return; }
+  const z = e.target.closest('[data-z]'), ka = e.target.closest('[data-ka]'), cd = e.target.closest('.tcard');
+  if (ka) { if (!nome) return ask(() => addModal(ka.dataset.ka)); return addModal(ka.dataset.ka); }
+  const id = z && z.closest('.tcard') ? z.closest('.tcard').dataset.id : OPEN;
   if (cd && !z) return cardModal(cd.dataset.id);
-  if (!z) return; const a = z.dataset.z, id = OPEN;
-  if (a === 'close') { OPEN = null; document.querySelector('.ov.kov').remove(); return; }
-  if (!nome && D.modo === 'edit') return ask(() => z.click());
-  if (a === 'q') mutK(B => { const c = B.cards.find(x => x.id === id), q = (c.chk || []).find(x => x.id === z.dataset.q); if (q) q.d = !q.d; });
-  else if (a === 'done') mutK(B => { const c = B.cards.find(x => x.id === id); c.done = !c.done; });
-  else if (a === 'del') { if (confirm('Excluir este cartão?')) { OPEN = null; document.querySelector('.ov.kov').remove(); mutK(B => { B.cards = B.cards.filter(x => x.id !== id); }); } }
+  if (!z || z.tagName === 'FORM') return; const a = z.dataset.z;
+  if (a === 'close') return closeK();
+  if (!nome) return ask(() => z.click());
+  if (a === 'tog' || a === 'done') { e.stopPropagation(); mutK(B => { const c = B.cards.find(x => x.id === id); if (c) c.done = !c.done; }); }
+  else if (a === 'q') mutK(B => { const c = B.cards.find(x => x.id === id), q = (c.chk || []).find(x => x.id === z.dataset.q); if (q) q.d = !q.d; });
+  else if (a === 'xq') mutK(B => { const c = B.cards.find(x => x.id === id); c.chk = (c.chk || []).filter(x => x.id !== z.dataset.q); });
+  else if (a === 'lab') mutK(B => { const c = B.cards.find(x => x.id === id), v = z.dataset.v; c.labels = (c.labels || []).includes(v) ? c.labels.filter(x => x !== v) : [...(c.labels || []), v]; });
+  else if (a === 'cor') mutK(B => { const c = B.cards.find(x => x.id === id); c.cor = z.dataset.v || ''; });
+  else if (a === 'del') { if (confirm('Excluir este cartão?')) { closeK(); mutK(B => { B.cards = B.cards.filter(x => x.id !== id); }); } }
 }
 document.addEventListener('click', e => { if (D && D.tipo === 'kanban') kclick(e); });
-document.addEventListener('change', e => { if (e.target.id === 'kcCol' && OPEN) { const v = e.target.value; mutK(B => { const c = B.cards.find(x => x.id === OPEN); if (c) c.col = v; }); } });
-document.addEventListener('focusout', e => { if (!OPEN || !D || D.modo !== 'edit') return; const id = OPEN, v = e.target.value; if (e.target.id === 'kcT' && v.trim() && v.trim() !== (D.itens.cards.find(x => x.id === id) || {}).t) mutK(B => { const c = B.cards.find(x => x.id === id); if (c) c.t = v.trim().slice(0, 140); }); if (e.target.id === 'kcD' && v !== ((D.itens.cards.find(x => x.id === id) || {}).desc || '')) mutK(B => { const c = B.cards.find(x => x.id === id); if (c) c.desc = v.slice(0, 2000); }); });
-document.addEventListener('submit', e => { const f = e.target.closest('[data-z]'); if (!f || !OPEN) return; e.preventDefault(); const v = f.querySelector('input').value.trim(), id = OPEN; if (!v) return; if (!nome) return ask(() => { }); f.querySelector('input').value = '';
-  mutK(B => { const c = B.cards.find(x => x.id === id); if (!c) return; if (f.dataset.z === 'fq') (c.chk = c.chk || []).push({ id: rid(), t: v.slice(0, 120), d: false }); else (c.com = c.com || []).push({ t: v.slice(0, 500), at: nome + ' · ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) }); }); });
+const setK = (fn) => { if (!OPEN || !D || D.modo !== 'edit') return; const id = OPEN; if (!nome) return ask(() => { }); mutK(B => { const c = B.cards.find(x => x.id === id); if (c) fn(c); }); };
+document.addEventListener('change', e => { const v = e.target.value; if (e.target.id === 'kcCol') setK(c => { c.col = v; }); else if (e.target.id === 'kcI') setK(c => { c.ini = v; }); else if (e.target.id === 'kcF') setK(c => { c.fim = v; }); });
+document.addEventListener('focusout', e => { if (!OPEN || !D) return; const v = e.target.value, c = (D.itens.cards || []).find(x => x.id === OPEN) || {}; if (e.target.id === 'kcT' && v.trim() && v.trim() !== c.t) setK(x => { x.t = v.trim().slice(0, 140); }); if (e.target.id === 'kcD' && v !== (c.desc || '')) setK(x => { x.desc = v.slice(0, 2000); }); });
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-z]'); if (!f || !OPEN) return; e.preventDefault(); const inp = f.querySelector('input'), v = inp.value.trim(); if (!v) return; if (!nome) return ask(() => { }); inp.value = '';
+  setK(c => { if (f.dataset.z === 'fq') (c.chk = c.chk || []).push({ id: rid(), t: v.slice(0, 120), d: false }); else (c.com = c.com || []).push({ t: v.slice(0, 500), at: nome + ' · ' + agora() }); }); });
 let db, ref;
 const mut = fn => db.runTransaction(async t => { const r = await t.get(ref); if (!r.exists || r.data().modo !== 'edit') throw new Error('sem permissão'); const itens = fn((r.data().itens || []).slice()); t.update(ref, { itens, upd: Date.now(), by: 'guest' }); }).catch(() => alert('Não foi possível salvar. Verifique a internet.'));
 function entrar() { ref.update(new firebase.firestore.FieldPath('membros', nome), Date.now()).catch(() => { }); }
