@@ -387,13 +387,14 @@ function balCalc(y) {
   const has = MESES.map((_, m) => T.some(t => mi(t) === m)), R = sum(rec, x => x), D = sum(des, x => x), I = sum(T.filter(t => t.tipo === 'Poupança'));
   return { rec, des, bal: rec.map((r, i) => r - des[i]), has, R, D, I, B: R - D };
 }
+const brlT = v => brl(v).replace('R$ ', '<span class="cur">R$ </span>');
 function viewBalanco() {
   const ys = anos().filter(y => S.tx.some(t => t.data.startsWith(y)));
   const y = ys.includes(S.balAno) ? S.balAno : ys[ys.length - 1], c = balCalc(y), ativos = MESES.map((_, i) => i).filter(i => c.has[i]);
   const best = ativos.reduce((a, i) => c.bal[i] > (c.bal[a] ?? -Infinity) ? i : a, ativos[0]), worst = ativos.reduce((a, i) => c.bal[i] < (c.bal[a] ?? Infinity) ? i : a, ativos[0]);
-  const cell = (v, on) => `<td class="r ${on ? (v < 0 ? 'cell-r' : 'cell-g') : 't-mut'}">${on ? brl(v) : '–'}</td>`;
-  const months = MESES.map((n, i) => `<tr><td><b>${n[0].toUpperCase() + n.slice(1)}</b></td><td class="r ${c.has[i] ? '' : 't-mut'}">${c.has[i] ? brl(c.rec[i]) : '–'}</td><td class="r ${c.has[i] ? '' : 't-mut'}">${c.has[i] ? brl(c.des[i]) : '–'}</td>${cell(c.bal[i], c.has[i])}</tr>`).join('');
-  const resumo = ys.slice().reverse().map(a => { const k = balCalc(a); return `<tr data-by="${a}" style="cursor:pointer"><td><b>${a}</b></td><td class="r">${brl(k.R)}</td><td class="r">${brl(k.D)}</td>${cell(k.B, true)}<td class="r">${k.R ? (k.I / k.R * 100).toFixed(1).replace('.', ',') : 0}%</td></tr>`; }).join('');
+  const cell = (v, on) => `<td class="r ${on ? (v < 0 ? 'cell-r' : 'cell-g') : 't-mut'}">${on ? brlT(v) : '–'}</td>`;
+  const months = MESES.map((n, i) => `<tr><td><b>${n[0].toUpperCase() + n.slice(1)}</b></td><td class="r ${c.has[i] ? '' : 't-mut'}">${c.has[i] ? brlT(c.rec[i]) : '–'}</td><td class="r ${c.has[i] ? '' : 't-mut'}">${c.has[i] ? brlT(c.des[i]) : '–'}</td>${cell(c.bal[i], c.has[i])}</tr>`).join('');
+  const resumo = ys.slice().reverse().map(a => { const k = balCalc(a); return `<tr data-by="${a}" style="cursor:pointer"><td><b>${a}</b></td><td class="r">${brlT(k.R)}</td><td class="r">${brlT(k.D)}</td>${cell(k.B, true)}<td class="r">${k.R ? (k.I / k.R * 100).toFixed(1).replace('.', ',') : 0}%</td></tr>`; }).join('');
   return `<div class="mnav">${ys.map(a => `<button class="${a === y ? 'on' : ''}" data-by="${a}">${a}</button>`).join('')}</div>
   <div class="grid kpis" style="margin-bottom:14px">
     <div class="card kpi"><div class="l t-green">Receita ${y}</div><div class="v">${brl(c.R)}</div></div>
@@ -402,11 +403,11 @@ function viewBalanco() {
     <div class="card kpi"><div class="l t-amber">Média mensal</div><div class="v">${brl(ativos.length ? c.B / ativos.length : 0)}</div><small>${ativos.length ? `Melhor: ${MESES[best]} · Pior: ${MESES[worst]}` : ''}</small></div>
   </div>
   <div class="grid cols2">
-    <div class="card" style="padding:0"><h3 style="padding:16px 16px 0">Mês a mês · ${y}</h3><table class="tbl"><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Despesas</th><th class="r">Balanço</th></tr></thead><tbody>${months}
+    <div class="card" style="padding:0"><h3 style="padding:16px 16px 0">Mês a mês · ${y}</h3><table class="tbl tfix"><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Despesas</th><th class="r">Balanço</th></tr></thead><tbody>${months}
       <tr class="grp"><td>Total</td><td class="r">${brl(c.R)}</td><td class="r">${brl(c.D)}</td><td class="r ${c.B < 0 ? 't-red' : ''}">${brl(c.B)}</td></tr></tbody></table></div>
     <div class="grid" style="align-content:start">
       <div class="card"><h3>Receita × Despesas · ${y}</h3>${Charts.bars(ativos.map(i => MESES[i]), [{ name: 'Receita', color: '#16a34a', data: ativos.map(i => c.rec[i]) }, { name: 'Despesas', color: '#e11', data: ativos.map(i => c.des[i]) }])}</div>
-      <div class="card" style="padding:0"><h3 style="padding:16px 16px 0">Resumo por ano</h3><table class="tbl"><thead><tr><th>Ano</th><th class="r">Receita</th><th class="r">Despesas</th><th class="r">Balanço</th><th class="r">Poupou</th></tr></thead><tbody>${resumo}</tbody></table></div>
+      <div class="card" style="padding:0"><h3 style="padding:16px 16px 0">Resumo por ano</h3><table class="tbl tfix tfix5"><thead><tr><th>Ano</th><th class="r">Receita</th><th class="r">Despesas</th><th class="r">Balanço</th><th class="r">Poupou</th></tr></thead><tbody>${resumo}</tbody></table></div>
       <div class="card insight"><div class="e">💡</div><div><b>Dica</b><span class="t-mut">Verde = sobrou dinheiro no mês; vermelho = gastou mais do que recebeu. Cruze com o Planejamento para achar a categoria que causou o desvio.</span></div></div>
     </div>
   </div>`;
