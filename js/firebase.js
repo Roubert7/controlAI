@@ -3,7 +3,7 @@
 const FB_ON = typeof FB_CONFIG !== 'undefined' && !!FB_CONFIG.apiKey && typeof firebase !== 'undefined';
 const FB = { user: null };
 const ORC_SEED = Object.fromEntries(CATEGORIAS.filter(c => c.b).map(c => [c.n, c.b])), CAT_ORIG = catalogDefault;
-const KV = ['resumo', 'ir', 'patrimonio', 'notas', 'tour', 'perfil', 'notif', 'game', 'catalogo', 'agenda', 'conta', 'tickets', 'theme', 'planos', 'orc', 'subSeen'];
+const KV = ['resumo', 'ir', 'patrimonio', 'notas', 'kanban', 'tour', 'perfil', 'notif', 'game', 'catalogo', 'agenda', 'conta', 'tickets', 'theme', 'planos', 'orc', 'subSeen'];
 
 function startApp() { if (!FB_ON) return boot(); fbStart(); }
 

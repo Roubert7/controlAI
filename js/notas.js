@@ -3,7 +3,7 @@ const NOTA_CATS = [['mercado', '🛒', 'Mercado'], ['feira', '🥬', 'Feira'], [
 const NOTA_ST = [['novo', 'A fazer', '⚪'], ['andamento', 'Em andamento', '🟡'], ['parado', 'Parado', '🔴'], ['feito', 'Feito', '🟢']];
 const nCat = k => NOTA_CATS.find(c => c[0] === k) || NOTA_CATS[NOTA_CATS.length - 1];
 const nSt = k => NOTA_ST.find(c => c[0] === k) || NOTA_ST[0];
-const NT = { view: 'lista', cat: '', kb: '', open: null };
+const NT = { view: 'lista', cat: '', kb: '', open: null, addCol: null };
 const nId = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 function notas() { if (!S.notas) S.notas = Store.get('notas', []); return S.notas; }
 function notasSave() { Store.set('notas', S.notas); }
@@ -13,8 +13,9 @@ function viewNotas() {
   const all = notas(), L = all.filter(l => !NT.cat || l.cat === NT.cat);
   const chips = `<div class="mnav ntchips"><button data-nf="" class="${!NT.cat ? 'on' : ''}">Todas</button>${NOTA_CATS.map(([k, i, n]) => `<button data-nf="${k}" class="${NT.cat === k ? 'on' : ''}">${i} ${n}</button>`).join('')}</div>`;
   const bar = `<div class="ntbar"><div class="seg"><button data-nv="lista" class="${NT.view === 'lista' ? 'on' : ''}">☰ Lista</button><button data-nv="kanban" class="${NT.view === 'kanban' ? 'on' : ''}">▦ Kanban</button></div><button class="btn primary" data-na="newlist">＋ Nova lista</button></div>`;
+  if (NT.view === 'kanban') return kbView(bar.replace(/<button class="btn primary" data-na="newlist">[^<]*<\/button>/, ''));
   if (!all.length) return `${bar}<div class="card empty ntempty"><div style="font-size:44px">📝</div><b>Nenhuma lista ainda</b><p class="t-mut">Crie listas de compras do mercado, da feira, do açougue ou de tarefas e marque o que já foi feito.</p><button class="btn primary" data-na="newlist">＋ Criar minha primeira lista</button></div>`;
-  return `${bar}${chips}${NT.view === 'kanban' ? nKanban(L) : nLista(L)}`;
+  return `${bar}${chips}${nLista(L)}`;
 }
 const nProg = l => { const n = l.itens.length, d = l.itens.filter(i => i.st === 'feito').length; return { n, d, p: n ? Math.round(d / n * 100) : 0 }; };
 function nItem(l, i) {
@@ -29,13 +30,6 @@ function nLista(L) {
       <div class="bar"><i style="width:${p.p}%"></i></div>
       <div class="nitems">${l.itens.map(i => nItem(l, i)).join('') || '<div class="t-mut" style="padding:10px 4px">Lista vazia. Adicione o primeiro item abaixo.</div>'}</div>
       <form class="nadd" data-l="${l.id}"><input class="inp" placeholder="＋ Adicionar item e tocar Enter" maxlength="120" autocomplete="off"><button class="btn primary sm" type="submit">Adicionar</button></form></section>`; }).join('')}</div>`;
-}
-function nKanban(L) {
-  const sel = L.find(l => l.id === NT.kb) || L[0]; if (!sel) return '<div class="empty">Nenhuma lista nesta categoria.</div>'; NT.kb = sel.id;
-  return `<div class="filters"><select class="sel" id="nkSel">${L.map(l => `<option value="${l.id}" ${l.id === sel.id ? 'selected' : ''}>${nCat(l.cat)[1]} ${esc(l.titulo)}</option>`).join('')}</select><span class="t-mut">Arraste os cartões ou use ◀ ▶</span></div>
-  <div class="kb">${NOTA_ST.map(([k, nm, ic], ci) => { const its = sel.itens.filter(i => i.st === k);
-    return `<div class="kcol" data-st="${k}"><div class="kh"><b>${ic} ${nm}</b><span>${its.length}</span></div><div class="kbody">${its.map(i => `<div class="kcard ${k === 'feito' ? 'done' : ''}" draggable="true" data-l="${sel.id}" data-i="${i.id}"><span class="ntt">${esc(i.txt)}</span><div class="kact"><button data-na="kprev" ${ci === 0 ? 'disabled' : ''} aria-label="Mover para a esquerda">◀</button><button data-na="editi" aria-label="Editar">✎</button><button data-na="kext" ${ci === 3 ? 'disabled' : ''} aria-label="Mover para a direita">▶</button></div></div>`).join('') || '<div class="kempty">—</div>'}</div></div>`; }).join('')}</div>
-  <form class="nadd" data-l="${sel.id}"><input class="inp" placeholder="＋ Novo cartão em “A fazer”" maxlength="120" autocomplete="off"><button class="btn primary sm" type="submit">Adicionar</button></form>`;
 }
 const nFind = el => { const lid = el.closest('[data-l]')?.dataset.l, iid = el.closest('[data-i]')?.dataset.i, l = notas().find(x => x.id === lid); return { l, i: l && l.itens.find(x => x.id === iid) }; };
 function nSetSt(l, i, st) { i.st = st; notasSave(); render(); }
@@ -76,17 +70,8 @@ document.addEventListener('click', e => {
   if (a === 'deli' && l && i) { const row = b.closest('.nit'); row.classList.add('out'); return setTimeout(() => { l.itens = l.itens.filter(x => x !== i); notasSave(); render(); }, 260); }
   if (a === 'tog' && l && i) { const row = b.closest('.nit'), done = i.st !== 'feito'; i.st = done ? 'feito' : 'novo'; notasSave(); row.classList.toggle('done', done); row.classList.toggle('pop', done);
     const p = nProg(l), sec = row.closest('.nlist'); sec.querySelector('.bar i').style.width = p.p + '%'; sec.querySelector('.nlt small').textContent = `${nCat(l.cat)[2]} · ${p.d}/${p.n} feitos`; if (done && p.n && p.d === p.n) toast('Lista concluída! 🎉'); return; }
-  if (a === 'kprev' && l && i) return nSetSt(l, i, NOTA_ST[Math.max(0, NOTA_ST.findIndex(s => s[0] === i.st) - 1)][0]);
-  if (a === 'kext' && l && i) return nSetSt(l, i, NOTA_ST[Math.min(3, NOTA_ST.findIndex(s => s[0] === i.st) + 1)][0]);
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('.nadd'); if (!f) return; e.preventDefault(); const inp = f.querySelector('input'), t = inp.value.trim(), l = notas().find(x => x.id === f.dataset.l); if (!t || !l) return;
   l.itens.push({ id: nId(), txt: t, st: 'novo' }); notasSave(); render(); const again = document.querySelector(`.nadd[data-l="${l.id}"] input`); again && again.focus();
 });
-document.addEventListener('change', e => { if (e.target.id === 'nkSel') { NT.kb = e.target.value; render(); } });
-/* arrastar e soltar no kanban */
-let nDrag = null;
-document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.kcard'); if (!c) return; nDrag = c.dataset.i; c.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', nDrag); } catch (x) { } });
-document.addEventListener('dragend', e => { document.querySelectorAll('.kcard.drag,.kcol.over').forEach(x => x.classList.remove('drag', 'over')); });
-document.addEventListener('dragover', e => { const c = e.target.closest && e.target.closest('.kcol'); if (c && nDrag) { e.preventDefault(); document.querySelectorAll('.kcol.over').forEach(x => x !== c && x.classList.remove('over')); c.classList.add('over'); } });
-document.addEventListener('drop', e => { const c = e.target.closest && e.target.closest('.kcol'); if (!c || !nDrag) return; e.preventDefault(); const l = notas().find(x => x.id === NT.kb), i = l && l.itens.find(x => x.id === nDrag); nDrag = null; if (i && i.st !== c.dataset.st) nSetSt(l, i, c.dataset.st); else render(); });

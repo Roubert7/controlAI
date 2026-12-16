@@ -214,7 +214,7 @@ function calcPdf() {
   const tab = CALC_TABS.find(t => t[0] === CALC.tab), res = document.getElementById('cres'); if (!res) return;
   const dados = [...document.querySelectorAll('#calcbox .fld')].filter(f => !f.closest('details') && f.querySelector('label')).map(f => { const i = f.querySelector('input,select'); const v = i.tagName === 'SELECT' ? i.options[i.selectedIndex].text : i.value; return `<tr><td>${esc(f.querySelector('label').textContent)}</td><td><b>${esc(v)}</b></td></tr>`; }).join('');
   const body = res.cloneNode(true); body.querySelectorAll('button,.noprint,summary').forEach(x => x.remove()); body.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
-  pdfOpen(tab[2], `<h1>${tab[1]} ${esc(tab[2])}</h1>${dados ? `<h3>Dados informados</h3><table class="dd">${dados}</table>` : ''}<h3>Resultado</h3>${body.innerHTML}`, true);
+  pdfOpen(tab[2], `<h1>${tab[1]} ${esc(tab[2])}</h1><p class="sub">Simulação feita no Controlei7</p>${dados ? `<h3>Dados informados</h3><table class="dd">${dados}</table>` : ''}<h3>Resultado</h3>${body.innerHTML}`, true);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-ft]'); if (t) { CALC.fin.tipo = t.dataset.ft; render(); return; }

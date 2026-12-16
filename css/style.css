@@ -472,3 +472,42 @@ select.sel,.fld select{cursor:pointer}
 .irsim .fr{margin-bottom:0}.simres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.simres .card{margin:0}.simres .win{border:2px solid var(--green)}
 .depc{display:flex;gap:12px;align-items:center}.depc .nli{flex:none}
 .anx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 32px}.anx a,.anx button{font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:999px;padding:4px 10px;cursor:pointer;text-decoration:none}.anx .rm{color:#e5484d}
+
+/* ===== v47 · Kanban estilo Trello ===== */
+.kb{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 -24px;padding:4px 24px 12px;scroll-padding:0 24px;-webkit-overflow-scrolling:touch;align-items:flex-start}
+.kcol{flex:0 0 320px;max-width:calc(100vw - 48px);scroll-snap-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;max-height:calc(100vh - 290px);min-height:120px}
+.kcol .kh{padding:6px 8px 10px;font-size:15px}.kbody{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:8px;padding:2px 2px 4px}
+.kcard{display:flex;align-items:flex-start;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;box-shadow:0 1px 2px rgba(0,0,0,.18);cursor:grab}
+.kck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none;display:grid;place-items:center;padding:0;cursor:pointer;margin-top:1px;transition:all .25s}.kck svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s}
+.kcard.done .kck{background:var(--green);border-color:var(--green)}.kcard.done .kck svg{stroke-dashoffset:0}.kmid{flex:1;min-width:0;cursor:pointer;font-size:15px;line-height:1.35}
+.kmv{display:flex;gap:2px;flex:none}.kmv button{background:none;border:0;color:var(--mut);font-size:11px;padding:4px 6px;border-radius:8px;cursor:pointer}.kmv button:hover:not(:disabled){background:var(--panel2);color:var(--tx)}.kmv button:disabled{opacity:.2}
+.kadd0{background:none;border:0;color:var(--green);font:inherit;font-weight:700;text-align:left;padding:12px 8px 6px;cursor:pointer;border-radius:10px}.kadd0:hover{background:rgba(34,197,94,.1)}
+.kadd{display:grid;gap:8px;margin-top:8px}.kadd textarea{resize:none;width:100%}.kadd>div{display:flex;gap:8px}
+.kb::after{content:'';flex:0 0 1px}
+@media(max-width:720px){.kb{margin:0 -12px;padding:4px 12px 12px;scroll-padding:0 12px}.kcol{flex-basis:calc(100vw - 44px);max-height:calc(100vh - 270px)}}
+@media(prefers-reduced-motion:reduce){.kck,.kck svg{transition:none}}
+
+/* ===== v48 · Kanban completo (Trello) ===== */
+.ktop{display:flex;gap:8px;margin:0 0 12px}.ktop .sel{flex:1;min-width:0}
+.kb{height:calc(100vh - 262px);height:calc(100dvh - 262px);min-height:360px;align-items:stretch!important}
+.kb .kcol{max-height:none!important;height:100%}.kb .kbody{flex:1;min-height:40px}
+.tcol .kh{display:flex;align-items:center;gap:8px}.tcol .kh b{flex:1;cursor:pointer}.tcol .kh span{background:var(--panel);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--mut)}
+.tcol.over{outline:2px dashed var(--green);outline-offset:-4px}.tcol.tnew{flex-basis:220px;background:transparent;border-style:dashed;height:auto;align-self:flex-start}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.18);cursor:pointer}.tcard.drag{opacity:.4}
+.tcov{height:92px;background-size:cover;background-position:center;background-color:var(--panel2)}.tcov.miss{height:34px}
+.tin{padding:10px 12px}.trow{display:flex;gap:10px;align-items:flex-start}.trow .ntt{flex:1;font-size:15px;line-height:1.35;padding-top:1px}
+.tcard.done .ntt{text-decoration:line-through;color:var(--mut)}.tcard.done .kck,.kck.on{background:var(--green);border-color:var(--green)}.tcard.done .kck svg,.kck.on svg{stroke-dashoffset:0}
+.tlabs{display:flex;gap:4px;margin:0 0 7px}.tlabs i{width:38px;height:8px;border-radius:5px;display:block}
+.tbs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 34px}.tb{font-size:12px;color:var(--mut);background:var(--panel2);border-radius:7px;padding:2px 7px}.tb.ok{background:rgba(34,197,94,.2);color:var(--green)}.tb.late{background:#ef4444;color:#fff}.tb.soon{background:#eab308;color:#222}
+.modal.kcm{max-width:640px;padding:0 0 20px}@media(max-width:720px){.ov:has(.kcm){padding:0;place-items:stretch}.modal.kcm{max-width:100%;max-height:100%;height:100%;border-radius:0;border:0}}
+.kct{display:flex;justify-content:space-between;padding:10px 12px;position:sticky;top:0;background:var(--panel);z-index:2}.kcv{height:150px;background-size:cover;background-position:center;background-color:var(--panel2)}
+.kctit{display:flex;gap:12px;align-items:flex-start;padding:14px 16px 6px}.kctit textarea{font-size:20px;font-weight:700;border:0;background:transparent;resize:none;padding:0;overflow:hidden}.kctit .kck{width:30px;height:30px;margin-top:2px}.kctit .kck svg{width:18px;height:18px}
+.kcmv{display:flex;align-items:center;gap:10px;padding:4px 16px 10px;border-bottom:1px solid var(--line)}.kcmv .sel{flex:1}
+.kcs{padding:14px 16px 4px;border-bottom:1px solid var(--line)}.kcl{font-weight:700;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.kclab{display:flex;flex-wrap:wrap;gap:8px}.kclab button{border:2px solid transparent;border-radius:9px;color:#fff;font:inherit;font-weight:700;font-size:13px;padding:6px 12px;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.4)}.kclab button.on{border-color:var(--tx)}
+.kclab.cov button{width:38px;height:30px;padding:0}.kclab .rmc{width:auto!important;background:var(--panel2)!important;color:var(--tx);text-shadow:none;padding:0 12px!important}
+.kchk>div{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.kchk>div span{flex:1}.kchk>div.d span{text-decoration:line-through;color:var(--mut)}.kchk .kck{width:22px;height:22px}
+.kcf{display:flex;gap:8px;margin:8px 0 10px}.kcf .inp{flex:1}
+.kanx>div{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.kanx a{flex:1;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcom>div{padding:8px 10px;background:var(--panel2);border-radius:10px;margin-bottom:6px}.kcom b{display:block;font-weight:500}.kcom .act{background:none;padding:6px 2px}
+.kcom{padding-bottom:10px}
