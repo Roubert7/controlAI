@@ -165,8 +165,15 @@ function pdfBalanco(y) {
 }
 const PDF_ROUTES = ['geral', 'lanc', 'plan', 'balanco'];
 function updatePdfBtn() { const b = $('#btnPdf'); if (b) b.hidden = true; }
+/* barra de navegação no topo de cada tela: Voltar · Início · Ajuda  |  Baixar PDF */
 function injectPdfBar() {
-  const v = $('#view'); if (!v || !PDF_ROUTES.includes(S.route) || v.querySelector('.pdfbar')) return;
-  v.insertAdjacentHTML('afterbegin', '<div class="pdfbar noprint"><button class="btn sm" id="btnPdf2">📥 Baixar PDF</button></div>');
+  const v = $('#view'); if (!v || v.querySelector('.navbar')) return; const home = S.route === 'home', pdf = PDF_ROUTES.includes(S.route), help = typeof HELP !== 'undefined' && HELP[S.route];
+  if (home && !pdf && !help) return;
+  v.insertAdjacentHTML('afterbegin', `<div class="navbar noprint"><div class="nbl">${home ? '' : '<button class="nb pill" data-nb="back" aria-label="Voltar">‹ Voltar</button><button class="nb" data-nb="home" aria-label="Ir para o início" title="Início">🏠</button>'}${help ? '<button class="nb" data-nb="help" aria-label="Passo a passo desta tela" title="Passo a passo">❓</button>' : ''}</div>${pdf ? '<button class="btn sm" id="btnPdf2">📥 Baixar PDF</button>' : ''}</div>`);
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-nb]'); if (!b) return; const k = b.dataset.nb;
+  if (k === 'back') { NAVH.pop(); location.hash = NAVH.pop() || 'home'; } else if (k === 'home') location.hash = 'home';
+  else { const t = HELP[S.route]; if (t === 'menu') tourMenu(); else if (t) tourStart(t); }
+});
 document.addEventListener('click', e => { if (e.target.closest('#btnPdf2')) pagePdf(); });

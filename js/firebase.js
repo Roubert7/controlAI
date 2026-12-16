@@ -29,9 +29,11 @@ const fbUDoc = () => FB.db.collection('users').doc(FB.user.uid);
 async function fbPrepare(u) {
   const last = localStorage.getItem('c7_uid');
   if (last && last !== u.uid) Object.keys(localStorage).filter(k => k.startsWith('c7_') && k !== 'c7_theme').forEach(k => localStorage.removeItem(k));
+  if (last && last !== u.uid) { try { indexedDB.deleteDatabase('c7files'); } catch (e) {} }
   localStorage.setItem('c7_uid', JSON.stringify(u.uid));
   const s = await fbUDoc().collection('kv').get();
   s.forEach(d => { try { localStorage.setItem('c7_' + d.id, d.data().v); } catch (e) {} });
+  setTimeout(() => typeof filesSync === 'function' && filesSync(), 1500);
   const orig = Store.set.bind(Store), timers = {};
   Store.set = (k, v) => { orig(k, v); if (KV.includes(k)) { clearTimeout(timers[k]); timers[k] = setTimeout(() => fbUDoc().collection('kv').doc(k).set({ v: JSON.stringify(v) }).catch(() => {}), 700); } };
 }

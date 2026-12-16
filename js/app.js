@@ -46,9 +46,6 @@ async function boot() {
   $('#sideImp').onclick = () => { document.body.classList.remove('drawer'); openImport(); };
   addEventListener('hashchange', route); route();
   /* voltar/início: pilha própria + trava para o botão voltar do celular não fechar o app */
-  $('#backBtn').onclick = () => { NAVH.pop(); const p = NAVH.pop(); location.hash = p || 'home'; };
-  $('#homeBtn').onclick = () => { location.hash = 'home'; };
-  $('#helpBtn').onclick = () => { const k = HELP[S.route]; if (k === 'menu') tourMenu(); else if (k) tourStart(k); };
   history.replaceState({ app: 'base' }, ''); history.pushState({ app: 'top' }, '');
   addEventListener('popstate', e => { if (!(e.state && e.state.app === 'base')) return; history.replaceState({ app: 'top' }, '', '#' + S.route); history.pushState({ app: 'top' }, '', '#' + S.route); if (document.querySelector('#modalRoot .ov')) return closeModal(); if (S.route !== 'home') { NAVH.length = 0; location.hash = 'home'; } else toast('Para sair do app, use o botão Início do celular'); });
   setupOffline();
@@ -95,7 +92,7 @@ const NAVH = [], HELP = { home: 'app', lanc: 'menu', plan: 'planejamento', plano
 function route() {
   S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   if (NAVH[NAVH.length - 1] !== S.route) NAVH.push(S.route); if (NAVH.length > 30) NAVH.shift();
-  const nh = S.route !== 'home'; $('#backBtn').hidden = !nh; $('#homeBtn').hidden = !nh; document.body.classList.toggle('inner', nh); $('#helpBtn').hidden = !HELP[S.route];
+
   document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === S.route || (b.closest('#bottom') && b.dataset.r === 'mais' && !['home','lanc','plan'].includes(S.route))));
   document.body.classList.remove('drawer'); toggleQuick(false);
   $('#title').textContent = ROUTES[S.route][1]; typeof updatePdfBtn === 'function' && updatePdfBtn(); render(); scrollTo(0, 0);
@@ -190,7 +187,7 @@ function lancGroups(list) {
   const g = []; list.forEach(t => { const l = g[g.length - 1]; l && l.d === t.data ? l.t.push(t) : g.push({ d: t.data, t: [t] }); });
   return g.map(x => { const net = sum(x.t.filter(t => t.tipo === 'Receita')) - sum(x.t.filter(isDesp)), dl = dayLabel(x.d);
     return `<section class="dgrp"><header class="dgh"><div class="dgd"><b>${dl.tag}</b><small>${dl.rest}</small></div><div class="dgs"><small>${x.t.length} ${x.t.length > 1 ? 'lançamentos' : 'lançamento'}</small><b class="${net < 0 ? 't-red' : 't-green'}">${net < 0 ? '−' : '+'}${brl(Math.abs(net))}</b></div></header>
-    ${x.t.map(t => `<div class="lc" data-id="${t.id}"><div class="ico">${emo(t.categoria)}</div><div class="mid"><b>${esc(t.favorecido)}</b><small>${esc(catName(t.categoria))} · ${esc(t.forma)}${t.origem ? ' · <span class="t-mut">' + esc(t.origem) + '</span>' : ''}</small></div><div class="rt"><div class="val ${t.tipo === 'Receita' ? 't-green' : ''}">${t.tipo === 'Receita' ? '+' : '−'}${brl(t.valor)}</div><span class="tp tp-${t.tipo}">${{ Receita: '▲', Poupança: '▶' }[t.tipo] || '▼'} ${t.tipo}</span></div><button class="lcx" data-del="${t.id}" title="Excluir" aria-label="Excluir">🗑</button></div>`).join('')}</section>`; }).join('');
+    ${x.t.map(t => `<div class="lc" data-id="${t.id}"><div class="ico">${emo(t.categoria)}</div><div class="mid"><b>${esc(t.favorecido)}${(t.anx || []).length ? ' <span class="clip" title="Tem comprovante">📎</span>' : ''}</b><small>${esc(catName(t.categoria))} · ${esc(t.forma)}${t.origem ? ' · <span class="t-mut">' + esc(t.origem) + '</span>' : ''}</small></div><div class="rt"><div class="val ${t.tipo === 'Receita' ? 't-green' : ''}">${t.tipo === 'Receita' ? '+' : '−'}${brl(t.valor)}</div><span class="tp tp-${t.tipo}">${{ Receita: '▲', Poupança: '▶' }[t.tipo] || '▼'} ${t.tipo}</span></div><button class="lcx" data-del="${t.id}" title="Excluir" aria-label="Excluir">🗑</button></div>`).join('')}</section>`; }).join('');
 }
 
 /* ---------- Formulário de lançamento ---------- */
@@ -204,9 +201,17 @@ function openForm(tx) {
   <div class="fld"><label>Favorecido</label><input class="inp" id="fn" placeholder="Ex.: Shibata" value="${esc(tx.favorecido)}"></div>
   <div class="fr"><div class="fld"><label>Categoria</label><select class="sel" id="fc">${opts(CATEGORIAS.map(c => c.n), tx.categoria, 'Selecione…')}</select><small class="t-mut" id="fcHint"></small></div>
   <div class="fld"><label>Transação</label><select class="sel" id="ft">${opts(TRANSACOES, tx.transacao)}</select></div></div>
+  <div class="fld"><label>📎 Comprovantes</label><div class="kanx" id="fAnx"></div><button type="button" class="btn sm" id="fAnxAdd">＋ Anexar foto ou arquivo</button><input type="file" id="fAnxF" hidden accept="image/*,application/pdf"><small class="t-mut" style="display:block;margin-top:4px">Sincroniza entre seus aparelhos (até 700 KB por arquivo).</small></div>
   <div class="mact"><div>${e ? '<button class="btn danger" id="fdel">Excluir</button>' : ''}</div><div style="display:flex;gap:8px"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="fsave">${e ? 'Salvar' : 'Lançar'}</button></div></div>`);
   if (!e && typeof tourModal === 'function') tourModal('manual');
-  let tipo = tx.tipo;
+  let tipo = tx.tipo; const txid = tx.id || uid(); let cur = (tx.anx || []).slice(), pend = [], rem = [];
+  const drawAnx = () => { $('#fAnx').innerHTML = [...cur.map(x => ({ ...x, p: 0 })), ...pend.map(x => ({ ...x, p: 1 }))].map(x => `<div data-a="${x.id}" data-p="${x.p}"><span class="ai">${x.img ? '🖼️' : '📄'}</span><a href="#" data-xo>${esc(String(x.nome).slice(0, 30))}</a><button type="button" class="nbt" data-xr aria-label="Remover">✕</button></div>`).join(''); };
+  drawAnx();
+  $('#fAnxAdd').onclick = () => { $('#fAnxF').value = ''; $('#fAnxF').click(); };
+  $('#fAnxF').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; const p = await txPrep(f); if (p) { pend.push(p); drawAnx(); } };
+  $('#fAnx').onclick = async ev => { const row = ev.target.closest('[data-a]'); if (!row) return; const id = row.dataset.a, isP = row.dataset.p === '1';
+    if (ev.target.closest('[data-xo]')) { ev.preventDefault(); const u = isP ? URL.createObjectURL(pend.find(x => x.id === id).blob) : await kbBlobUrl(id); return u ? window.open(u, '_blank') : toast('Arquivo não está neste aparelho'); }
+    if (ev.target.closest('[data-xr]')) { if (isP) pend = pend.filter(x => x.id !== id); else { cur = cur.filter(x => x.id !== id); rem.push(id); } drawAnx(); } };
   $('#segTipo').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; tipo = b.dataset.t; document.querySelectorAll('#segTipo button').forEach(x => x.className = x === b ? 'on ' + tipo : ''); };
   // sugestão a partir do histórico: favorecido já visto → sugere categoria
   $('#fn').oninput = ev => { const v = ev.target.value.toLowerCase(); if (v.length < 3 || $('#fc').value) return; const m = S.tx.find(t => t.favorecido.toLowerCase().includes(v)); if (m) $('#fcHint').innerHTML = `💡 Costuma ser <a href="#" id="useSug" style="color:var(--green)">${esc(m.categoria)}</a>`; $('#useSug') && ($('#useSug').onclick = x => { x.preventDefault(); $('#fc').value = m.categoria; $('#ft').value = m.transacao; $('#fcHint').textContent = ''; }); };
@@ -214,7 +219,7 @@ function openForm(tx) {
     const v = parseBR($('#fv').value); if (!v) return toast('Informe um valor');
     if (!$('#fc').value) return toast('Escolha a categoria');
     const o = { ...tx, tipo, valor: Math.abs(v), data: $('#fd').value, forma: $('#ff').value, favorecido: $('#fn').value.trim() || '—', categoria: $('#fc').value, transacao: $('#ft').value, origem: tx.origem || 'Manual' };
-    o.id = o.id || uid(); closeModal(); toast(e ? 'Lançamento atualizado' : 'Lançamento criado ✔');
+    o.id = txid; o.anx = [...cur, ...pend.map(x => ({ id: x.id, nome: x.nome, img: x.img }))]; if (!o.anx.length) delete o.anx; txSaveAnx(o.id, pend); rem.forEach(id => fileDel(id).catch(() => 0)); closeModal(); toast(e ? 'Lançamento atualizado' : 'Lançamento criado ✔');
     commit(() => e ? S.tx = S.tx.map(t => t.id === o.id ? o : t) : S.tx.unshift(o), () => e ? Api.update(o) : Api.create(o));
   };
   if (e) $('#fdel').onclick = () => { closeModal(); delTx(tx.id); };

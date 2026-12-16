@@ -489,7 +489,7 @@ select.sel,.fld select{cursor:pointer}
 
 /* ===== v48 · Kanban completo (Trello) ===== */
 .ktop{display:flex;gap:8px;margin:0 0 12px}.ktop .sel{flex:1;min-width:0}
-.kb{height:calc(100vh - 262px);height:calc(100dvh - 262px);min-height:360px;align-items:stretch!important}
+.kb{height:calc(100vh - 312px);height:calc(100dvh - 312px);min-height:360px;align-items:stretch!important}
 .kb .kcol{max-height:none!important;height:100%}.kb .kbody{flex:1;min-height:40px}
 .tcol .kh{display:flex;align-items:center;gap:8px}.tcol .kh b{flex:1;cursor:pointer}.tcol .kh span{background:var(--panel);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--mut)}
 .tcol.over{outline:2px dashed var(--green);outline-offset:-4px}.tcol.tnew{flex-basis:220px;background:transparent;border-style:dashed;height:auto;align-self:flex-start}
@@ -543,3 +543,12 @@ select.sel,.fld select{cursor:pointer}
 @media(min-width:821px){.gm{height:calc(100vh - 150px)}}
 
 .hq{width:30px;height:30px;font-size:15px;border-radius:50%;padding:0;margin-left:2px}
+
+.clip{font-size:12px;opacity:.8}
+
+/* v53 · barra de navegação dentro da tela */
+.navbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}.nbl{display:flex;gap:8px;align-items:center}
+.nb{background:var(--panel2);border:1px solid var(--line);color:var(--txt);height:38px;min-width:38px;border-radius:999px;font:inherit;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 10px}.nb.pill{font-weight:700;font-size:14px;padding:0 14px}
+.navbar .btn.sm{border-radius:999px;font-weight:700;height:38px}
+body.inner .logo-top{display:block}
+.gm{height:calc(100vh - 225px);height:calc(100dvh - 225px)}

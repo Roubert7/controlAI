@@ -29,7 +29,7 @@ function kbView(bar) {
     <div class="kbody">${cs.map(kbFace).join('')}
     ${add ? `<form class="kadd" data-col="${col.id}"><textarea class="inp" rows="2" placeholder="Título do cartão…" maxlength="140"></textarea><div><button class="btn primary sm" type="submit">Adicionar cartão</button><button class="btn sm" type="button" data-kc="acancel">✕</button></div></form>` : `<button class="kadd0" data-kc="aopen" data-col="${col.id}">＋ Adicionar cartão</button>`}</div></div>`;
   }).join('');
-  setTimeout(kbCovers, 0);
+  setTimeout(kbCovers, 0); setTimeout(() => typeof filesSync === 'function' && filesSync(), 800);
   return `${bar || ''}${top}<div class="kb">${cols}<div class="kcol tcol tnew"><button class="kadd0" data-kc="cnew">＋ Adicionar outra lista</button></div></div>`;
 }
 function kbFace(c) {
@@ -56,7 +56,7 @@ function kbOpen(id) {
     <div class="kchk">${(c.chk || []).map(x => `<div class="${x.d ? 'd' : ''}" data-x="${x.id}"><button class="kck ${x.d ? 'on' : ''}" data-kc="xtog" aria-label="Marcar"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span>${esc(x.t)}</span><button class="nbt" data-kc="xdel" aria-label="Remover">✕</button></div>`).join('')}</div>
     <form class="kcf" data-f="chk"><input class="inp" placeholder="Adicionar item" maxlength="120"><button class="btn sm primary">＋</button></form></div>
   <div class="kcs"><div class="kcl">📎 Anexos</div><div class="kanx">${(c.anx || []).map(a => `<div data-a="${a.id}"><span class="ai">${a.img ? '🖼️' : '📄'}</span><a href="#" data-kc="aopenf">${esc(a.nome.slice(0, 30))}</a>${a.img ? `<button class="nbt" data-kc="acover" title="Usar como capa">${c.capaImg === a.id ? '★' : '☆'}</button>` : ''}<button class="nbt" data-kc="adel" aria-label="Remover anexo">✕</button></div>`).join('')}</div>
-    <button class="btn sm" data-kc="aadd">＋ Anexar foto ou arquivo</button><input type="file" id="kcFile" hidden accept="image/*,application/pdf"><small class="t-mut" style="display:block;margin-top:4px">Os arquivos ficam salvos só neste aparelho.</small></div>
+    <button class="btn sm" data-kc="aadd">＋ Anexar foto ou arquivo</button><input type="file" id="kcFile" hidden accept="image/*,application/pdf"><small class="t-mut" style="display:block;margin-top:4px">Sincroniza entre seus aparelhos (até 700 KB por arquivo).</small></div>
   <div class="kcs"><div class="kcl">💬 Comentários e atividade</div><form class="kcf" data-f="com"><input class="inp" placeholder="Adicionar comentário" maxlength="300"><button class="btn sm primary">Enviar</button></form>
     <div class="kcom">${(c.com || []).slice().reverse().map(m => `<div><b>${esc(m.t)}</b><small class="t-mut">${m.at}</small></div>`).join('')}<div class="act"><small class="t-mut">Cartão criado em ${c.cri || '—'}</small></div></div></div>`, true);
   const m = document.querySelector('.modal'); m.classList.add('kcm'); m.scrollTop = sc; kbCovers(); const t = $('#kcT'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px';
@@ -90,14 +90,14 @@ document.addEventListener('click', async e => {
   /* dentro do cartão */
   const c = kbCard(KS.card); if (!c) return; const re = () => { kbSave(); render(); kbOpen(c.id); };
   if (a === 'ctog') { c.done = !c.done; return re(); }
-  if (a === 'cdel') { if (!confirm('Excluir este cartão?')) return; for (const x of c.anx || []) irTx('readwrite', s => s.delete(x.id)).catch(() => 0); B.cards = B.cards.filter(x => x !== c); kbSave(); closeModal(); return render(); }
+  if (a === 'cdel') { if (!confirm('Excluir este cartão?')) return; for (const x of c.anx || []) fileDel(x.id).catch(() => 0); B.cards = B.cards.filter(x => x !== c); kbSave(); closeModal(); return render(); }
   if (a === 'lab') { const v = b.dataset.v; c.labels = (c.labels || []).includes(v) ? c.labels.filter(x => x !== v) : [...(c.labels || []), v]; return re(); }
   if (a === 'cor') { c.cor = b.dataset.v; c.capaImg = ''; return re(); }
   if (a === 'xtog') { const x = c.chk.find(q => q.id === b.closest('[data-x]').dataset.x); x.d = !x.d; return re(); }
   if (a === 'xdel') { c.chk = c.chk.filter(q => q.id !== b.closest('[data-x]').dataset.x); return re(); }
   if (a === 'aadd') { $('#kcFile').value = ''; return $('#kcFile').click(); }
   if (a === 'aopenf') { e.preventDefault(); const u = await kbBlobUrl(b.closest('[data-a]').dataset.a); return u ? window.open(u, '_blank') : toast('Arquivo não está neste aparelho'); }
-  if (a === 'adel') { const id = b.closest('[data-a]').dataset.a; c.anx = c.anx.filter(q => q.id !== id); if (c.capaImg === id) c.capaImg = ''; irTx('readwrite', s => s.delete(id)).catch(() => 0); return re(); }
+  if (a === 'adel') { const id = b.closest('[data-a]').dataset.a; c.anx = c.anx.filter(q => q.id !== id); if (c.capaImg === id) c.capaImg = ''; fileDel(id).catch(() => 0); return re(); }
   if (a === 'acover') { const id = b.closest('[data-a]').dataset.a; c.capaImg = c.capaImg === id ? '' : id; if (c.capaImg) c.cor = ''; return re(); }
 });
 /* abrir cartão ao tocar nele */
@@ -117,8 +117,8 @@ document.addEventListener('change', async e => {
   else if (id === 'kcF') { c.fim = e.target.value; kbSave(); render(); }
   else if (id === 'kcCol') { kbMove(c.id, e.target.value); render(); toast('Cartão movido ✔'); }
   else if (id === 'kcFile' && e.target.files[0]) {
-    const file = e.target.files[0], img = /^image\//.test(file.type); try { let blob = file; if (img) blob = await irShrink(file); else if (file.size > 5e6) return toast('Arquivo muito grande (máx. 5 MB)');
-      const aid = kId(); await irTx('readwrite', s => s.put({ id: aid, ano: 'kb', doc: c.id, nome: file.name, blob })); (c.anx = c.anx || []).push({ id: aid, nome: file.name, img }); if (img && !c.capaImg && !c.cor) c.capaImg = aid; kbSave(); kbOpen(c.id); render(); } catch (x) { toast('Não consegui salvar o anexo'); }
+    const file = e.target.files[0], img = /^image\//.test(file.type); try { let blob = file; if (img) blob = await irShrink(file); else if (file.size > 5e6) return toast('Arquivo muito grande (máx. 5 MB)'); else if (file.size > FILE_MAX) toast('PDF maior que 700 KB: ficará só neste aparelho');
+      const aid = kId(); await fileSave({ id: aid, ano: 'kb', doc: c.id, nome: file.name, blob }); (c.anx = c.anx || []).push({ id: aid, nome: file.name, img }); if (img && !c.capaImg && !c.cor) c.capaImg = aid; kbSave(); kbOpen(c.id); render(); } catch (x) { toast('Não consegui salvar o anexo'); }
   }
 });
 document.addEventListener('keydown', e => {

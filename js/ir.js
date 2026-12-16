@@ -59,30 +59,54 @@ const irFaqHtml = q => { const r = IR_FAQ.filter(([a, b]) => !q || (a + b).toLow
 function irDoc() {
   const st = irState(), y = irAno(), ok = st[y] || {}, n = IR_DOCS.filter(([k]) => ok[k]).length;
   return `<div class="card"><div class="chd"><h3>Documentos do ano-base</h3><select class="sel" id="irAno">${anos().map(a => `<option ${a === y ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
-  <div class="bar" style="margin:6px 0 4px"><i style="width:${n / IR_DOCS.length * 100}%"></i></div><small class="t-mut">${n} de ${IR_DOCS.length} separados · anexos ficam salvos só neste aparelho</small>
+  <div class="bar" style="margin:6px 0 4px"><i style="width:${n / IR_DOCS.length * 100}%"></i></div><small class="t-mut">${n} de ${IR_DOCS.length} separados · anexos sincronizam entre seus aparelhos (até 700 KB cada)</small>
   <div class="irdocs">${IR_DOCS.map(([k, t]) => `<div><label class="ird ${ok[k] ? 'ok' : ''}"><input type="checkbox" data-ird="${k}" ${ok[k] ? 'checked' : ''}><span>${t}</span></label><div class="anx" data-anx="${k}"><button data-anxadd="${k}">📎 Anexar foto ou PDF</button></div></div>`).join('')}</div><input type="file" id="irFile" accept="image/*,application/pdf" hidden></div>`;
 }
 /* anexos: IndexedDB do aparelho (fotos são reduzidas; PDF até 5 MB). Não vão para a nuvem. */
 const irDB = () => new Promise((ok, no) => { const r = indexedDB.open('c7files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const irTx = async (mode, fn) => { const db = await irDB(); return new Promise((ok, no) => { const t = db.transaction('f', mode), st = t.objectStore('f'), q = fn(st); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }); };
 const irAnxList = () => irTx('readonly', s => s.getAll()).then(r => r || []);
-function irShrink(file) { return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : no(new Error('falha')), 'image/jpeg', .75); }; im.onerror = () => no(new Error('imagem inválida')); im.src = u; }); }
+function irShrink(file, max = 600e3) { return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onerror = () => no(new Error('imagem inválida')); im.onload = async () => {
+  URL.revokeObjectURL(u); let lado = 1600, q = .75, b; const enc = () => { const k = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(r, 'image/jpeg', q)); };
+  for (let i = 0; i < 6; i++) { b = await enc(); if (b && b.size <= max) break; q = Math.max(.5, q - .1); lado = Math.round(lado * .85); } b ? ok(b) : no(new Error('falha')); }; im.src = u; }); }
 async function irLoadAnx() {
+  typeof filesSync === 'function' && filesSync();
   let L = []; try { L = await irAnxList(); } catch (e) { return; } const y = irAno();
   document.querySelectorAll('[data-anx]').forEach(box => { const k = box.dataset.anx; box.querySelectorAll('.f').forEach(x => x.remove());
     L.filter(f => f.ano === y && f.doc === k).forEach(f => box.insertAdjacentHTML('afterbegin', `<span class="f"><a href="#" data-anxopen="${f.id}">📄 ${esc(f.nome.slice(0, 22))}</a> <button class="rm" data-anxdel="${f.id}" aria-label="Remover anexo">✕</button></span>`)); });
+}
+
+/* anexos na nuvem: Firestore users/{uid}/files/{id} (até ~700 KB cada; maiores ficam só neste aparelho) */
+const FILE_MAX = 700 * 1024;
+const fileCloud = () => !!(window.FB && FB.user && FB.db);
+const anxB64 = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+async function fileUp(rec, quiet) {
+  if (!fileCloud()) return false; if (rec.blob.size > FILE_MAX) { if (!quiet) toast('Arquivo maior que 700 KB: ficou só neste aparelho'); return false; }
+  try { await fbUDoc().collection('files').doc(rec.id).set({ ano: rec.ano, doc: rec.doc, nome: rec.nome, tipo: rec.blob.type || '', tam: rec.blob.size, b: firebase.firestore.Blob.fromBase64String(await anxB64(rec.blob)) }); return true; } catch (e) { return false; }
+}
+async function fileSave(rec) { await irTx('readwrite', s => s.put(rec)); return fileUp(rec); }
+async function fileDel(id) { await irTx('readwrite', s => s.delete(id)); if (fileCloud()) fbUDoc().collection('files').doc(id).delete().catch(() => { }); }
+let _fsync = false;
+async function filesSync() {
+  if (_fsync || !fileCloud()) return; _fsync = true;
+  try {
+    const snap = await fbUDoc().collection('files').get(), local = await irAnxList(), have = new Set(local.map(f => f.id)), cloud = new Set();
+    for (const d of snap.docs) { cloud.add(d.id); if (have.has(d.id)) continue; const v = d.data(); await irTx('readwrite', s => s.put({ id: d.id, ano: v.ano, doc: v.doc, nome: v.nome, blob: new Blob([v.b.toUint8Array()], { type: v.tipo || 'application/octet-stream' }) })); }
+    for (const f of local) if (!cloud.has(f.id)) await fileUp(f, true);
+    if (typeof render === 'function' && /^(notas|ir)$/.test(S.route) && !document.querySelector('#modalRoot .ov')) render();
+  } catch (e) { _fsync = false; }
 }
 let irPick = null;
 document.addEventListener('click', async e => {
   const add = e.target.closest('[data-anxadd]'); if (add) { irPick = add.dataset.anxadd; $('#irFile').value = ''; return $('#irFile').click(); }
   const op = e.target.closest('[data-anxopen]'); if (op) { e.preventDefault(); const f = (await irAnxList()).find(x => x.id === op.dataset.anxopen); if (f) window.open(URL.createObjectURL(f.blob), '_blank'); return; }
-  const del = e.target.closest('[data-anxdel]'); if (del) { await irTx('readwrite', s => s.delete(del.dataset.anxdel)); irLoadAnx(); toast('Anexo removido'); }
+  const del = e.target.closest('[data-anxdel]'); if (del) { await fileDel(del.dataset.anxdel); irLoadAnx(); toast('Anexo removido'); }
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'irPrazo') { const st = irState(); st.prazo = e.target.value; Store.set('ir', st); toast('Data salva ✔'); render(); return; }
   if (e.target.id !== 'irFile' || !e.target.files[0] || !irPick) return; const file = e.target.files[0]; let blob = file;
   try { if (/^image\//.test(file.type)) blob = await irShrink(file); else if (file.size > 5e6) return toast('PDF muito grande (máx. 5 MB)');
-    await irTx('readwrite', s => s.put({ id: 'a' + Date.now().toString(36), ano: irAno(), doc: irPick, nome: file.name, blob })); toast('Anexo salvo neste aparelho ✔'); irLoadAnx(); } catch (x) { toast('Não consegui salvar o anexo'); }
+    const up = await fileSave({ id: 'a' + Date.now().toString(36), ano: irAno(), doc: irPick, nome: file.name, blob }); if (up) toast('Anexo salvo e sincronizado ✔'); else if (!fileCloud()) toast('Anexo salvo neste aparelho ✔'); irLoadAnx(); } catch (x) { toast('Não consegui salvar o anexo'); }
 });
 /* alerta no sino: prazo informado ou época de declarar */
 function irAlert() {

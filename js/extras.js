@@ -119,6 +119,7 @@ function receiptStep() {
   <div class="fr"><div class="fld"><label>Valor (R$)</label><input class="inp" id="rv" inputmode="decimal" value="${String(o.valor).replace('.', ',')}"></div><div class="fld"><label>Data</label><input class="inp" type="date" id="rd" value="${o.data}"></div></div>
   <div class="fld"><label>Estabelecimento</label><input class="inp" id="rn" value="${esc(o.favorecido)}"></div>
   <div class="fr"><div class="fld"><label>Categoria</label><select class="sel" id="rc">${opts(CATEGORIAS.map(c => c.n), o.categoria)}</select></div><div class="fld"><label>Forma</label><select class="sel" id="rf">${opts(FORMAS, o.forma)}</select></div></div>
+  ${RCP.att ? '<small class="t-mut" style="display:block;margin-top:6px">📎 A foto será guardada como comprovante deste lançamento.</small>' : ''}
   <div class="mact"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="rs">Lançar</button></div>`;
 }
 function bindReceipt() {
@@ -126,7 +127,7 @@ function bindReceipt() {
   document.querySelectorAll('.rcF').forEach(f => f.onchange = async () => {
     const file = f.files[0]; if (!file) return; RCP.busy = true; redraw();
     try {
-      const pdf = /pdf/i.test(file.type), { b64, url } = pdf ? await fileB64(file) : await shrinkImage(file); RCP.img = pdf ? '' : url; let r;
+      const pdf = /pdf/i.test(file.type), { b64, url } = pdf ? await fileB64(file) : await shrinkImage(file); RCP.img = pdf ? '' : url; RCP.att = null; try { RCP.att = await txPrep(file); } catch (e) { } let r;
       if (Api.live && Api.aiReceipt) r = await Api.aiReceipt({ b64, mime: pdf ? 'application/pdf' : 'image/jpeg', categorias: CATEGORIAS.map(c => c.n), formas: FORMAS });
       else { await delay(1100); const ia = iaCategorizar('supermercado'); r = { data: isoLocal(new Date()), favorecido: 'Supermercado (exemplo)', valor: 87.5, categoria: ia.categoria }; }
       RCP.o = { data: r.data || isoLocal(new Date()), favorecido: r.favorecido || '', valor: Math.abs(+r.valor || 0), categoria: CATEGORIAS.some(c => c.n === r.categoria) ? r.categoria : '🤷 Outros', forma: FORMAS.includes(r.forma) ? r.forma : FORMAS[0] };
@@ -136,6 +137,7 @@ function bindReceipt() {
   const s = $('#rs'); if (s) s.onclick = () => {
     const v = parseBR($('#rv').value); if (!v) return toast('Informe o valor');
     const t = { id: uid(), tipo: 'Despesa', transacao: 'Outros', favorecido: $('#rn').value.trim() || '—', valor: v, categoria: $('#rc').value, forma: $('#rf').value, data: $('#rd').value, origem: 'Comprovante (foto)' };
+    if (RCP.att) { t.anx = [{ id: RCP.att.id, nome: RCP.att.nome, img: RCP.att.img }]; txSaveAnx(t.id, [RCP.att]); RCP.att = null; }
     closeModal(); toast('Lançamento criado a partir do comprovante ✔'); commit(() => S.tx.unshift(t), () => Api.create(t));
   };
 }
@@ -215,3 +217,11 @@ document.addEventListener('input', e => {
 });
 /* desenha o cartão do resumo depois que a tela é montada */
 new MutationObserver(() => { if (document.getElementById('exCv') && !document.getElementById('exCv').dataset.d) { document.getElementById('exCv').dataset.d = 1; drawResumo(); } }).observe(document.documentElement, { childList: true, subtree: true });
+
+/* ---------- comprovantes anexados a lançamentos (foto reduzida; sincroniza via Firestore, ver ir.js) ---------- */
+async function txPrep(file) {
+  const img = /^image\//.test(file.type); let blob = file;
+  if (img) blob = await irShrink(file); else if (file.size > 5e6) { toast('Arquivo muito grande (máx. 5 MB)'); return null; } else if (file.size > FILE_MAX) toast('PDF maior que 700 KB: ficará só neste aparelho');
+  return { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), nome: file.name || 'comprovante.jpg', img, blob };
+}
+const txSaveAnx = (txid, list) => Promise.all(list.map(a => fileSave({ id: a.id, ano: 'tx', doc: txid, nome: a.nome, blob: a.blob }))).catch(() => 0);
