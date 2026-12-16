@@ -379,7 +379,7 @@ select.sel,.fld select{cursor:pointer}
 .fbtn{position:relative;white-space:nowrap}.fbtn.on{border-color:var(--green)}.fn{margin-left:6px;min-width:18px;height:18px;border-radius:9px;background:var(--green);color:#06210f;font-size:11px;display:inline-grid;place-items:center}
 .fbody[hidden]{display:none}
 .pgrp .gh b[data-shut]{cursor:pointer}.pgrp.shut .prow,.pgrp.shut .empty{display:none}
-@media(min-width:900px){.hm-tiles{grid-template-columns:repeat(8,1fr)}}
+@media(min-width:900px){.hm-tiles{grid-template-columns:repeat(6,1fr)}}
 
 /* ===== v35 · login (Firebase) ===== */
 #authRoot{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;display:grid;place-items:center;padding:24px}
@@ -453,3 +453,22 @@ select.sel,.fld select{cursor:pointer}
 .ncats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ncats button{background:var(--panel2);border:2px solid transparent;border-radius:14px;padding:10px 4px;font-size:22px;cursor:pointer;color:var(--tx)}.ncats button small{display:block;font-size:11px;margin-top:2px}.ncats button.on{border-color:var(--green)}
 .nstseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nstseg button{background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:11px 8px;font:inherit;color:var(--tx);cursor:pointer}.nstseg button.on{border-color:var(--green)}
 @media(prefers-reduced-motion:reduce){.nit,.ntt,.nck svg{transition:none}.nit.pop .nck{animation:none}}
+
+/* ===== v43 · tutoriais dentro das janelas ===== */
+.tr-block{position:fixed;inset:0;pointer-events:auto;background:transparent}
+.hx{display:flex;align-items:center;gap:2px}.x.tq{font-size:18px;opacity:.85}.x.tq:hover{opacity:1}
+
+/* ===== v44 · Imposto de Renda e Patrimônio ===== */
+.irhead{margin-bottom:12px}.irsteps{margin:8px 0 0;padding-left:22px;display:grid;gap:10px}.irsteps li b{display:block}.irsteps li small{display:block}
+.irtips{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;line-height:1.5}
+.irq{border-bottom:1px solid var(--line);padding:2px 0}.irq summary{cursor:pointer;padding:12px 4px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}.irq summary::after{content:'＋';color:var(--green);font-weight:700}.irq[open] summary::after{content:'−'}.irq p{margin:0 4px 14px;line-height:1.55;color:var(--mut)}.irq p b{color:var(--tx)}
+.irdocs{display:grid;gap:6px;margin-top:12px}.ird{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:background .2s,border-color .2s}.ird input{width:20px;height:20px;accent-color:var(--green);flex:none}.ird.ok{background:rgba(34,197,94,.1);border-color:var(--green)}.ird.ok span{color:var(--mut);text-decoration:line-through}
+.irlk{text-decoration:none;color:inherit}.irlk .mt small{display:block}
+.nlist .ln,.card>.ln,#irBody .ln{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.nlist .ln:last-child,#irBody .ln:last-child{border-bottom:0}
+
+/* ===== v45 · resumo mensal, simulador IR, dependentes, anexos ===== */
+.rsk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.rsk .kpi small{display:block;margin-top:2px}
+.rsh{margin:16px 0 8px;font-size:15px}.rsi{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.rsi:last-child{border-bottom:0}.rsi span{font-size:18px;flex:none}.rsi p{margin:0;line-height:1.45}
+.irsim .fr{margin-bottom:0}.simres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.simres .card{margin:0}.simres .win{border:2px solid var(--green)}
+.depc{display:flex;gap:12px;align-items:center}.depc .nli{flex:none}
+.anx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 32px}.anx a,.anx button{font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--tx);border-radius:999px;padding:4px 10px;cursor:pointer;text-decoration:none}.anx .rm{color:#e5484d}

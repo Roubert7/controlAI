@@ -109,8 +109,8 @@ function exInteg() {
 /* ---------- 6) Comprovante por foto ---------- */
 const RCP = {};
 function openReceipt() {
-  RCP.o = null; modal(`<h2>📷 Foto do comprovante<button class="x" data-close>×</button></h2><div id="rcBody">${receiptStep()}</div>`);
-  bindReceipt();
+  RCP.o = null; modal(`<h2>📷 Foto do comprovante<span class="hx">${tourHelp('foto')}<button class="x" data-close>×</button></span></h2><div id="rcBody">${receiptStep()}</div>`);
+  bindReceipt(); typeof tourModal === 'function' && tourModal('foto');
 }
 function receiptStep() {
   if (RCP.busy) return '<div style="text-align:center;padding:30px"><span class="spin"></span> Lendo o comprovante…</div>';

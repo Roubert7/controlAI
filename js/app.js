@@ -14,7 +14,7 @@ const S = { notif: mergeNotif(Store.get('notif', {})), perfil: Store.get('perfil
 function mergeNotif(n) { const d = JSON.parse(JSON.stringify(NOTIF_DEF)); for (const k in n) d[k] = typeof n[k] === 'object' && !Array.isArray(n[k]) ? { ...d[k], ...n[k] } : n[k]; for (const k in d.alerts) d.alerts[k] = { ...NOTIF_DEF.alerts[k], ...(n.alerts && n.alerts[k]) }; return d; }
 const ROUTES = {
   home: ['🏠', 'Início', viewHome], lanc: ['🧾', 'Lançamentos', viewLanc], plan: ['🗓️', 'Planejamento', viewPlan], geral: ['📊', 'Análise', viewGeral],
-  notas: ['📝', 'Notas', viewNotas], planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
+  notas: ['📝', 'Notas', viewNotas], patrimonio: ['🏠', 'Patrimônio', viewPatrimonio], resumo: ['📬', 'Resumo do mês', viewResumo], ir: ['📑', 'Imposto de Renda', viewIR], planos: ['🎯', 'Planos', viewPlanos], balanco: ['⚖️', 'Balanço', viewBalanco], calc: ['🧮', 'Calculadoras', viewCalc], conquistas: ['🏆', 'Conquistas', viewConq], extras: ['✨', 'Extras', viewExtras], perfil: ['⚙️', 'Configurações', viewPerfil],
   mais: ['☰', 'Mais', viewMais], admin: ['🛡️', 'Painel Admin', viewAdmin], conta: ['👤', 'Minha conta', viewConta], suporte: ['💬', 'Suporte', viewSuporte],
 };
 
@@ -91,7 +91,7 @@ function route() {
   document.body.classList.remove('drawer'); toggleQuick(false);
   $('#title').textContent = ROUTES[S.route][1]; typeof updatePdfBtn === 'function' && updatePdfBtn(); render(); scrollTo(0, 0);
 }
-function render() { $('#view').innerHTML = ROUTES[S.route][2](); bind(); typeof injectPdfBar === 'function' && injectPdfBar(); updateBell(); typeof checkAch === 'function' && checkAch(); }
+function render() { $('#view').innerHTML = ROUTES[S.route][2](); bind(); typeof injectPdfBar === 'function' && injectPdfBar(); typeof tourRoute === 'function' && tourRoute(); typeof resumoAuto === 'function' && resumoAuto(); updateBell(); typeof checkAch === 'function' && checkAch(); }
 async function reload() { S.tx = await Api.list(); render(); }
 
 /* ---------- filtros ---------- */
@@ -187,7 +187,7 @@ function lancGroups(list) {
 /* ---------- Formulário de lançamento ---------- */
 function openForm(tx) {
   const e = !!tx; tx = tx || { tipo: 'Despesa', data: new Date().toISOString().slice(0, 10), forma: 'Nubank', valor: '', categoria: '', favorecido: '', transacao: 'Outros' };
-  modal(`<h2>${e ? 'Editar lançamento' : 'Novo lançamento'}<button class="x" data-close>×</button></h2>
+  modal(`<h2>${e ? 'Editar lançamento' : 'Novo lançamento'}<span class="hx">${e ? '' : tourHelp('manual')}<button class="x" data-close>×</button></span></h2>
   <div class="fld"><div class="seg" id="segTipo">${TIPOS.map(t => `<button type="button" class="${t === tx.tipo ? 'on ' + t : ''}" data-t="${t}">${t}</button>`).join('')}</div></div>
   <div class="fld"><label>Valor (R$)</label><input class="inp valbig" id="fv" inputmode="decimal" placeholder="0,00" value="${tx.valor ? String(tx.valor).replace('.', ',') : ''}" autofocus></div>
   <div class="fr"><div class="fld"><label>Data do pagamento</label><input class="inp" type="date" id="fd" value="${tx.data}"></div>
@@ -196,6 +196,7 @@ function openForm(tx) {
   <div class="fr"><div class="fld"><label>Categoria</label><select class="sel" id="fc">${opts(CATEGORIAS.map(c => c.n), tx.categoria, 'Selecione…')}</select><small class="t-mut" id="fcHint"></small></div>
   <div class="fld"><label>Transação</label><select class="sel" id="ft">${opts(TRANSACOES, tx.transacao)}</select></div></div>
   <div class="mact"><div>${e ? '<button class="btn danger" id="fdel">Excluir</button>' : ''}</div><div style="display:flex;gap:8px"><button class="btn" data-close>Cancelar</button><button class="btn primary" id="fsave">${e ? 'Salvar' : 'Lançar'}</button></div></div>`);
+  if (!e && typeof tourModal === 'function') tourModal('manual');
   let tipo = tx.tipo;
   $('#segTipo').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; tipo = b.dataset.t; document.querySelectorAll('#segTipo button').forEach(x => x.className = x === b ? 'on ' + tipo : ''); };
   // sugestão a partir do histórico: favorecido já visto → sugere categoria
@@ -223,11 +224,11 @@ function delTx(id) {
 
 /* ---------- Importação inteligente ---------- */
 const IMP = { modo: 'extrato', rows: [], busy: false, cfg: {}, fl: {} };
-function openImport() { IMP.rows = []; IMP.cfg = {}; IMP.fl = {}; modal(importHtml(), true); bindImport(); }
+function openImport() { IMP.rows = []; IMP.cfg = {}; IMP.fl = {}; modal(importHtml(), true); bindImport(); typeof tourModal === 'function' && tourModal('importar'); }
 function importHtml() {
   const c = IMP.cfg, fat = IMP.modo === 'fatura', ready = (fat ? c.cartao && c.banco : c.banco) && c.fmt && c.ia, rows = IMP.rows;
   const sel = rows.filter(r => r.sel), tot = sum(sel, r => r.valor), pend = rows.filter(r => r.categoria === '🤷 Outros').length;
-  return `<h2>✨ Importação Inteligente<button class="x" data-close>×</button></h2>
+  return `<h2>✨ Importação Inteligente<span class="hx">${tourHelp('importar')}<button class="x" data-close>×</button></span></h2>
   <div class="seg" style="max-width:260px;margin-bottom:14px"><button class="${!fat ? 'on' : ''}" data-m="extrato">🏦 Extrato</button><button class="${fat ? 'on' : ''}" data-m="fatura">💳 Fatura</button></div>
   <div class="card" style="margin-bottom:12px"><h3>Configurações obrigatórias</h3><div class="fr">
     ${fat ? `<div class="fld"><label>Cartão de crédito *</label><select class="sel" data-c="cartao">${opts(cartoes().map(x => x.n), c.cartao, cartoes().length ? 'Selecione o cartão…' : 'Nenhum cartão — cadastre em Configurações › Pagamentos')}</select></div>` : ''}
@@ -437,6 +438,9 @@ function computeAlerts() {
     const baixo = S.planos.filter(p => { const c = planCalc(p); return c.falta && c.ate && p.aporte < c.need; });
     if (baixo.length) out.push({ k: 0, ico: '🎯', tit: `${baixo.length} ${baixo.length > 1 ? 'metas com aporte' : 'meta com aporte'} abaixo do necessário`, txt: baixo.map(p => p.nome).join(', '), go: 'planos' });
   }
+  try { const rs = Store.get('resumo', {}), now = ymNow(), pv = ymAdd(now, -1); if (rs.ult !== now && S.tx.some(t => t.data.startsWith(pv))) out.push({ k: 70, ico: '📬', tit: `Seu resumo de ${MESES[+pv.slice(5, 7) - 1]} está pronto`, txt: 'Veja como foi o mês e onde economizar', go: 'resumo' }); } catch (e) { }
+  try { if (typeof irAlert === 'function') { const a = irAlert(); a && out.push(a); } } catch (e) { }
+  try { if (typeof patVenc === 'function') patVenc().filter(v => v.dias <= 30).slice(0, 3).forEach(v => out.push({ k: 50 - v.dias, ico: v.ico, tit: `${v.nome} de ${v.p.nome} vence ${v.dias === 0 ? 'hoje' : 'em ' + v.dias + ' dia' + (v.dias === 1 ? '' : 's')}`, txt: v.dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }), go: 'patrimonio' })); } catch (e) { }
   return out.sort((a, b) => b.k - a.k);
 }
 function updateBell() { const n = computeAlerts().length, b = $('#bellN'); b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
