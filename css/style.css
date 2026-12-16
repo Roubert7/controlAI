@@ -552,3 +552,6 @@ select.sel,.fld select{cursor:pointer}
 .navbar .btn.sm{border-radius:999px;font-weight:700;height:38px}
 body.inner .logo-top{display:block}
 .gm{height:calc(100vh - 225px);height:calc(100dvh - 225px)}
+
+/* v56 · no celular o menu lateral some: tudo está em "Mais" */
+@media(max-width:820px){.burger,.side,.scrim{display:none!important}}

@@ -168,7 +168,7 @@ function updatePdfBtn() { const b = $('#btnPdf'); if (b) b.hidden = true; }
 /* barra de navegação no topo de cada tela: Voltar · Início · Ajuda  |  Baixar PDF */
 function injectPdfBar() {
   const v = $('#view'); if (!v || v.querySelector('.navbar')) return; const home = S.route === 'home', pdf = PDF_ROUTES.includes(S.route), help = typeof HELP !== 'undefined' && HELP[S.route];
-  if (home && !pdf && !help) return;
+  if (home) return;
   v.insertAdjacentHTML('afterbegin', `<div class="navbar noprint"><div class="nbl">${home ? '' : '<button class="nb pill" data-nb="back" aria-label="Voltar">‹ Voltar</button><button class="nb" data-nb="home" aria-label="Ir para o início" title="Início">🏠</button>'}${help ? '<button class="nb" data-nb="help" aria-label="Passo a passo desta tela" title="Passo a passo">❓</button>' : ''}</div>${pdf ? '<button class="btn sm" id="btnPdf2">📥 Baixar PDF</button>' : ''}</div>`);
 }
 document.addEventListener('click', e => {

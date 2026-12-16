@@ -88,7 +88,7 @@ function planDel(cat) {
   $('#pdo').onclick = async () => { const fw = $('#pdf').checked; closeModal(); for (let k = m; k < (fw ? 12 : m + 1); k++) S.orc[`${y}-${k}|${cat}`] = 0; await Api.saveOrcamento(S.orc); render(); pushNotif(true); toast('Linha removida'); };
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if (!b) return; const a = b.dataset.pl; a === 'del' ? planDel(b.dataset.c) : planLine(a === 'edit' ? b.dataset.c : null, b.dataset.g); });
-const NAVH = [], HELP = { home: 'app', lanc: 'menu', plan: 'planejamento', planos: 'metas', notas: 'notas', perfil: 'categorias', ir: 'ir', patrimonio: 'patrimonio' };
+const NAVH = [], HELP = { lanc: 'menu', plan: 'planejamento', planos: 'metas', notas: 'notas', perfil: 'categorias', ir: 'ir', patrimonio: 'patrimonio' };
 function route() {
   S.route = ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
   if (NAVH[NAVH.length - 1] !== S.route) NAVH.push(S.route); if (NAVH.length > 30) NAVH.shift();
